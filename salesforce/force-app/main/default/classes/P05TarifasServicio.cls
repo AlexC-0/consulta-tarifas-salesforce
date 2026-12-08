@@ -1,5 +1,5 @@
 /**
- * Aplicación P05: autorización, consulta validada y persistencia en modo usuario.
+ * Autoriza la consulta de tarifas, valida la respuesta del proveedor y guarda la instantánea en modo usuario.
  * No admite importes, código ni propietario aportados por el consumidor.
  */
 public with sharing class P05TarifasServicio {

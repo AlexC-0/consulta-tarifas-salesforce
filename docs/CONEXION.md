@@ -6,23 +6,23 @@ Proveedor y túnel quedaron cerrados. No crear otro Playground ni regenerar la c
 
 ## Destino y herramientas
 
-El Playground P05 Consulta Tarifas ya existe y está autenticado en la CLI como
-p05-tarifas-dev. Se contrastó Organization con la tarjeta de Trailhead y se comprobó
-API 68.0. Antes de nuevas escrituras, verificar que el alias sigue apuntando al
-destino autorizado; no usar destinos implícitos ni sf org display.
+Durante la verificación original se contrastó la identidad del Playground
+P05 Consulta Tarifas mediante Organization y la tarjeta de Trailhead, y se comprobó
+la API 68.0 usando el alias `p05-tarifas-dev`. Son comprobaciones históricas; no
+acreditan la autenticación actual ni el destino al que apunta hoy ese alias.
 
-La creación y el login originales están completados. Para una instalación nueva,
-crear una organización independiente y completar el login manual en navegador
-oficial, sin --set-default. Consultar versiones con:
-
-```powershell
-sf.cmd api request rest /services/data/ --target-org p05-tarifas-dev
-```
+Para una operación futura autorizada se utilizará la única org Developer compartida.
+Antes de escribir se verificará su identidad y la versión API, siguiendo las
+[condiciones previas de instalación](INSTALACION.md#condiciones-previas).
+El alias por sí solo no acredita identidad. No usar destinos implícitos ni
+sf org display. Conservar los datos, credenciales y permisos existentes.
 
 El proyecto actual ya contiene sfdx-project.json y cls-meta.xml con 68.0.
 prepare-project.ps1 es histórico y prepara solo las dos clases iniciales; no es un
-instalador de V1 ni debe ejecutarse sobre este checkout. Para el orden completo
-revisado, seguir [INSTALACION](INSTALACION.md), revisado sin ejecución contra Salesforce.
+instalador de V1 ni debe ejecutarse sobre este checkout. El procedimiento completo
+está en [INSTALACION](INSTALACION.md). El despliegue incremental está verificado;
+la instalación limpia está documentada y revisada estáticamente, pero no ejecutada.
+Su descripción no autoriza crear una segunda org ni reinicializar la compartida.
 
 ## Proveedor y secreto
 
