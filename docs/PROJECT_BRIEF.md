@@ -1,10 +1,11 @@
-# Alcance de P05
+# Alcance de la consulta de tarifas
 
 **V1 completada y aceptada dentro del alcance documentado, con limitaciones conocidas.**
 Aceptación definitiva del 19/11/2026 sobre la revisión final publicada en
 `061485df3455dab9296950a7bdf5df33630ab069`.
-Fase 5B publicada en `756e931dbb2e78f4d3bdf64c762738f71344e976`; funcionalidad de
-fase 5 en `3f6a4dcd9aa08ce3884a78ef9dc252cf684ede16`. Revisión documental de fase 6.
+Diagnóstico de transporte publicado en `756e931dbb2e78f4d3bdf64c762738f71344e976`;
+implementación funcional en `3f6a4dcd9aa08ce3884a78ef9dc252cf684ede16`.
+Registro de cierre publicado en `436cb8052847ef4ee68be7aaffa59a7c3957bddc`.
 El perfil funcional es un comercial de demostración, con proveedor y datos simulados.
 Selecciona producto y cantidad y pulsa **Consultar y guardar tarifa**.
 
@@ -33,14 +34,14 @@ Véase la [matriz y aceptación](ACEPTACION-V1.md).
 No cambia el contrato, no oculta el hallazgo ni añade mecanismos de deduplicación.
 
 La instalación limpia no figura como criterio aprobado en las reglas originales
-del brief (`603ebd1`). Las fases 3–5B la registran como verificación no ejecutada.
+del brief (`603ebd1`). Las revisiones de persistencia, interfaz, robustez y transporte la registran como verificación no ejecutada.
 Se conserva esa limitación y se documenta el procedimiento; no se convierte por
 defecto en una ampliación obligatoria. Queda aceptado el despliegue incremental
 comprobado y la instalación limpia documentada y revisada estáticamente, sin
 ejecución desde cero. Ninguna de estas dos limitaciones es una tarea obligatoria
 pendiente de V1. [Fuentes y distinción](ACEPTACION-V1.md#instalacion).
 
-## Modelo implementado en fase 3
+## Modelo implementado en la verificación de persistencia
 
 Product2 con CodigoProveedor__c único. ConsultaTarifa__c con autonumérico,
 producto, código y nombre copiados, cantidad, precio unitario, total, moneda,
@@ -48,7 +49,7 @@ fechas de emisión/recepción/caducidad, requestId, quoteId y versión de tarifa
 Importes Number de dos decimales y moneda explícita. Consultas privadas por defecto;
 comerciales sin edición ni borrado; creación controlada desde la integración.
 
-## Fase 1 — antecedente
+## Verificación local inicial — antecedente
 
 Un producto PROD-001 a 19.90 EUR, API sin base de datos, autenticación, validación,
 health mínimo, logs de requestId/estado/duración y pruebas locales.
@@ -56,12 +57,11 @@ Cliente Apex fijo de diagnóstico, sin argumentos, DML ni interfaz de usuario.
 HttpCalloutMock preparado; callout real sujeto a organización, credenciales y
 túnel disponibles. Contrato en openapi.json.
 
-Código, Git, organización, datos y credenciales independientes de P01–P04.
-Relación conceptual entre proyectos de aprendizaje; ninguna integración entre
-ellos autorizada o implementada. Sin Gmail, servicios de pago, comunicaciones
-reales ni cambios globales de herramientas.
+Código, Git, organización, datos y credenciales exclusivos de este repositorio.
+Sin integraciones con otros proyectos, servicios de pago, comunicaciones reales
+ni cambios globales de herramientas.
 
-## Fase 2 — completada
+## Verificación de catálogo — completada
 
 Catálogo ficticio completo: PROD-001 a 19.90 EUR, PROD-002 a 125.50 EUR
 y PROD-003 a 0.99 EUR. Fuente de precios de ejecución: proveedor/src/app.ts,
@@ -74,9 +74,9 @@ schemaVersion="1"; tariffVersion de 1 a 64 caracteres, no solo espacios.
 Detalle en [CLIENTE_APEX](CLIENTE_APEX.md) y [STATUS](STATUS.md).
 
 Demostrados los tres productos y PRODUCT_NOT_FOUND/404 desde Apex mediante HTTPS.
-La organización y las credenciales de fase 1B se reutilizan. Seguridad comercial,
-Product2, persistencia e interfaz quedan para fases posteriores.
-## Fase 3 — servicio y persistencia
+La organización y las credenciales de conexión se reutilizaron. Seguridad comercial,
+Product2, persistencia e interfaz quedaron fuera de aquella verificación del catálogo.
+## Verificación de persistencia — servicio y persistencia
 
 Product2 con código único y ConsultaTarifa__c privada. El servicio recibe Id de
 producto y cantidad; resuelve nombre/código, aplica autorización y CRUD/FLS,
@@ -90,30 +90,31 @@ código y valores económicos permanecen intactas.
 Histórico propio acotado y detalle autorizado, sin callouts; las tarifas caducadas
 siguen legibles y la vigencia se calcula al leer. Sin LWC ni adaptadores Aura.
 Detalles en [MODELO](MODELO.md), [SEGURIDAD](SEGURIDAD.md) y [PERSISTENCIA](PERSISTENCIA.md).
-## Fase 4 — interfaz y recorrido comercial completados
+## Verificación de interfaz — interfaz y recorrido comercial completados
 
 LWC p05Tarifas, controlador with sharing y DTO de nivel superior. Aplicación/pestaña
-P05 y permisos mínimos versionados. Consulta/guardado delegados al servicio anterior,
+y permisos mínimos versionados. Consulta/guardado delegados al servicio anterior,
 histórico propio sin proveedor, errores seguros y caducidad visual dinámica.
 
 Recorrido comercial real, propiedad/autoría, detalle ajeno denegado y lectura offline
-comprobados. 36/36 Apex y 21/21 Jest. Fase 5 conserva la matriz final de fallos reales
-y revisión de robustez temporal; en aquel estado la V1 aún no se declaró terminada.
+comprobados. 36/36 Apex y 21/21 Jest. Revisión de robustez conserva la matriz final de fallos reales
+y robustez temporal; en aquel estado la V1 aún no se declaró terminada.
 
-## Fase 5 — robustez temporal y fallos
+## Revisión de robustez — robustez temporal y fallos
 
 Margen fijo de emisión, marca de recepción capturada una vez, vigencia al guardar y referencia temporal
 Salesforce para la interfaz. Pruebas de fronteras y suspensión, banco aislado y
 matriz diferenciada entre mocks, HTTP local, callout Salesforce y LWC comercial.
 Sin ampliaciones de negocio, nuevos permisos amplios o cambios de reloj.
-Resultados, criterios V1 y limitaciones en [STATUS](STATUS.md) y [FASE-5](FASE-5.md).
+Resultados, criterios V1 y limitaciones en [STATUS](STATUS.md) y [ROBUSTEZ-VERIFICADA](ROBUSTEZ-VERIFICADA.md).
 
-## Fases 5B y 6
+## Revisiones de transporte y documentación
 
-5B confirma dos entradas HTTP distintas ante 429/503 por un callout Apex, frente
+El diagnóstico de transporte confirma dos entradas HTTP distintas ante 429/503 por un callout Apex, frente
 a una en los controles Node; no identifica el componente externo ni demuestra
-reintento propio. Sus sondas no alteran instantáneas. [Diagnóstico](FASE-5B.md).
-Fase 6 consolidó aceptación propuesta, reproducción y ficha técnica mediante revisión
-estática, sin nuevas funcionalidades, ejecuciones externas ni cierre en aquella revisión.
-La aceptación actual cierra V1 con las limitaciones indicadas; esta actualización
-documental local aún no está publicada y no representa pruebas nuevas.
+reintento propio. Sus sondas no alteran instantáneas. [Diagnóstico](DIAGNOSTICO-TRANSPORTE.md).
+La revisión estática consolidó la aceptación propuesta, reproducción y ficha técnica,
+sin nuevas funcionalidades, ejecuciones externas ni cierre en aquella revisión.
+La aceptación del 19/11/2026 cerró V1 con las limitaciones indicadas. Su registro
+documental se publicó en `436cb8052847ef4ee68be7aaffa59a7c3957bddc` y no añadió
+pruebas a las evidencias históricas.

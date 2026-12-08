@@ -1,17 +1,17 @@
 # Carga, despliegue y demostración de persistencia
 
-## Despliegue incremental de fase 3
+## Despliegue incremental de persistencia
 
-Antecedente de esa fase, no receta de instalación limpia con las fuentes actuales.
+Antecedente de aquella verificación, no receta de instalación limpia con las fuentes actuales.
 Los permisos actuales incluyen referencias a la interfaz posterior; para preparar
 V1 completa usar el orden y manifiesto de [INSTALACION](INSTALACION.md).
 
-Requiere la organización P05 y la conexión ya configuradas en fases anteriores.
-El manifiesto de esta fase no recrea credenciales ni incluye secretos.
+Requiere la organización del proyecto y la conexión ya configuradas en verificaciones anteriores.
+El manifiesto de esta verificación no recrea credenciales ni incluye secretos.
 Desde salesforce/:
 
 ```powershell
-sf.cmd project deploy start --manifest manifest/fase-3.xml --target-org p05-tarifas-dev --test-level RunSpecifiedTests --tests P05ConsultaTarifaTest --tests P05TarifasServicioTest --wait 10
+sf.cmd project deploy start --manifest manifest/persistencia.xml --target-org p05-tarifas-dev --test-level RunSpecifiedTests --tests P05ConsultaTarifaTest --tests P05TarifasServicioTest --wait 10
 ```
 
 Comprobar el resultado final. Una ejecución enviada o un estado parcial no acredita éxito.
@@ -20,7 +20,7 @@ y el mismo destino explícito.
 
 Asignar a cada usuario autorizado P05_Datos_Tarifas y P05_Consultar_Tarifas,
 además de P05_Conexion_Proveedor ya existente. En esta demostración se añadieron
-solo los dos conjuntos nuevos al administrador P05. No se crearon usuarios persistentes.
+solo los dos conjuntos nuevos al administrador del destino autorizado. No se crearon usuarios persistentes.
 
 ```powershell
 sf.cmd org assign permset --name P05_Datos_Tarifas --target-org p05-tarifas-dev
@@ -30,7 +30,7 @@ sf.cmd org assign permset --name P05_Consultar_Tarifas --target-org p05-tarifas-
 Estos comandos asignan al usuario autenticado, no prueban el recorrido de un comercial.
 Los usuarios de permisos mínimos se ejercitan en la suite automatizada.
 Una instalación desde cero debe preparar primero conexión y secreto según
-[CONEXION](CONEXION.md); esta fase verifica la instalación incremental.
+[CONEXION](CONEXION.md); este procedimiento documenta la instalación incremental.
 
 ## Carga administrativa
 
@@ -98,7 +98,7 @@ requestId/estado/duración del proveedor. No guardar debug logs completos ni
 salidas de autenticación. Los JSON de evidencia no deben incluir Ids privados.
 El estado del túnel y la ausencia de listener se verifican fuera de Salesforce.
 
-La fase 5 admite únicamente el margen fijo de emisión de 1000 ms definido en
+La revisión de robustez admite únicamente el margen fijo de emisión de 1000 ms definido en
 [CLIENTE_APEX](CLIENTE_APEX.md). Si lo supera, se rechaza sin corregir fechas,
 cambiar relojes ni reintentar. La recepción se conserva desde Http.send y la
 caducidad se comprueba de nuevo antes del DML y en el trigger. Si vence en ese
@@ -107,10 +107,10 @@ intervalo no se guarda; un rechazo del trigger se traduce a SAVE_FAILED con roll
 Conservar el registro válido y los cuatro productos ficticios de demostración.
 Los históricos no se actualizan automáticamente, incluso cuando caducan.
 
-## Continuidad de fase 4
+## Continuidad de la verificación de interfaz
 
 Cliente HTTP, servicio e integridad conservados sin cambios. La interfaz añade
 controlador/DTO/LWC y reutiliza sus operaciones. Los ejemplos administrativos anteriores
-siguen siendo diagnósticos; el recorrido comercial de fase 4 consta en [FASE-4](FASE-4.md).
+siguen siendo diagnósticos; el recorrido comercial de la verificación de interfaz consta en [INTERFAZ-VERIFICADA](INTERFAZ-VERIFICADA.md).
 Acceso y despliegue incremental de la interfaz en [USO](USO.md).
 Se conservan P05-000000 y P05-000001.

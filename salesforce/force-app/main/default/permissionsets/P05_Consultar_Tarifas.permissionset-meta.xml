@@ -4,8 +4,8 @@
     <classAccesses><apexClass>P05TarifasControlador</apexClass><enabled>true</enabled></classAccesses>
     <classAccesses><apexClass>P05TarifasServicio</apexClass><enabled>true</enabled></classAccesses>
     <customPermissions><enabled>true</enabled><name>P05_Consultar_Tarifas</name></customPermissions>
-    <description>Permiso funcional del servicio P05. Requiere datos y conexión por separado.</description>
-    <label>P05 Consultar tarifas</label>
+    <description>Permiso funcional del servicio de consulta de tarifas. Requiere datos y conexión por separado.</description>
+    <label>Consultar tarifas</label>
     <tabSettings><tab>P05_Consulta</tab><visibility>Visible</visibility></tabSettings>
     <userPermissions>
         <enabled>true</enabled>

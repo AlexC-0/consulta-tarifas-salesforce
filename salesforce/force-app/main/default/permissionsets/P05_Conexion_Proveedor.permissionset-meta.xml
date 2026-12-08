@@ -4,12 +4,12 @@
         <apexClass>P05ConsultaTarifa</apexClass>
         <enabled>true</enabled>
     </classAccesses>
-    <description>Acceso a la sonda Apex y al principal del proveedor P05, sin permisos generales.</description>
+    <description>Acceso al cliente Apex y al principal del proveedor de tarifas, sin permisos generales.</description>
     <externalCredentialPrincipalAccesses>
         <enabled>true</enabled>
         <externalCredentialPrincipal>P05_Proveedor_Externo-P05_Compartido</externalCredentialPrincipal>
     </externalCredentialPrincipalAccesses>
-    <label>P05 Conexion Proveedor</label>
+    <label>Conexión con el proveedor de tarifas</label>
     <objectPermissions>
         <allowCreate>false</allowCreate>
         <allowDelete>false</allowDelete>

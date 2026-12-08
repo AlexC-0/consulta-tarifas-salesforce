@@ -1,9 +1,9 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "P05 — Proveedor simulado de tarifas",
+    "title": "Proveedor simulado de tarifas",
     "version": "0.2.0",
-    "description": "Fase 2: catálogo ficticio PROD-001 (19.90 EUR), PROD-002 (125.50 EUR) y PROD-003 (0.99 EUR). Precios de ejecución centralizados en proveedor/src/app.ts, en céntimos enteros. Sin base de datos ni reservas. Cuerpos limitados a 4096 bytes. No sirve archivos. Errores de infraestructura pueden contener HTML/texto."
+    "description": "Catálogo ficticio PROD-001 (19.90 EUR), PROD-002 (125.50 EUR) y PROD-003 (0.99 EUR). Precios de ejecución centralizados en proveedor/src/app.ts, en céntimos enteros. Sin base de datos ni reservas. Cuerpos limitados a 4096 bytes. No sirve archivos. Errores de infraestructura pueden contener HTML/texto."
   },
   "servers": [
     {
@@ -115,7 +115,7 @@
         },
         "responses": {
           "200": {
-            "description": "Tarifa emitida; sin persistencia Salesforce en fase 2.",
+            "description": "Tarifa emitida por el proveedor; la persistencia en Salesforce corresponde a la aplicación consumidora.",
             "content": {
               "application/json": {
                 "schema": {

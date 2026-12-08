@@ -1,14 +1,21 @@
-# Uso comercial y reproducción de P05
+# Uso comercial y reproducción
 
 V1 completada y aceptada dentro del alcance documentado, con limitaciones conocidas.
-La guía describe el comportamiento implementado. Evidencias por fase en
+La guía describe el comportamiento implementado. Evidencias por verificación en
 [ACEPTACION-V1](ACEPTACION-V1.md); procedimiento completo en [INSTALACION](INSTALACION.md).
 
 ## Acceso y permisos
 
-Desde el Iniciador de aplicaciones, abrir **P05 Tarifas** y su pestaña **Consulta de tarifas**.
+Desde el Iniciador de aplicaciones, abrir **Tarifas de proveedor** y su pestaña **Consulta de tarifas**.
 La entrada está versionada como CustomApplication P05_Tarifas y CustomTab P05_Consulta.
 El componente p05Tarifas está expuesto como lightning__Tab para escritorio.
+En el selector de componentes aparece como **Consulta de tarifas**.
+
+| Etiqueta visible del conjunto | Identificador API conservado |
+| --- | --- |
+| Datos de tarifas | `P05_Datos_Tarifas` |
+| Consultar tarifas | `P05_Consultar_Tarifas` |
+| Conexión con el proveedor de tarifas | `P05_Conexion_Proveedor` |
 
 Perfil de demostración: Minimum Access - Salesforce, sin rol. Asignar únicamente
 P05_Datos_Tarifas, P05_Consultar_Tarifas y P05_Conexion_Proveedor al usuario autorizado.
@@ -54,25 +61,28 @@ con requestId cuando está disponible, sin respuestas externas ni detalles inter
 Si el guardado tuvo éxito pero falla el refresco, se conserva su confirmación y referencia.
 Si se pierde la respuesta, revisar Mis consultas antes de repetir: no hay reintentos
 automáticos en el código de la aplicación ni garantía de idempotencia entre dos
-pulsaciones separadas. Fase 5B confirma dos entradas HTTP ante 429/503 por una
+pulsaciones separadas. El diagnóstico de transporte confirma dos entradas HTTP ante 429/503 por una
 llamada Apex. El tramo externo queda acotado y su componente interno sin identificar;
-no hay garantía de entrega única. [Diagnóstico y límites](FASE-5B.md).
+no hay garantía de entrega única. [Diagnóstico y límites](DIAGNOSTICO-TRANSPORTE.md).
 Las respuestas tardías no sustituyen un detalle seleccionado después.
 
 ## Despliegue incremental comprobado
 
-Requiere fases 1B–4 instaladas, conexión y clave existentes; no recrearlas.
-Es el despliegue histórico de fase 5. Fases 5B y 6 no requieren desplegar aplicación.
+Requiere revisiones de conexión, catálogo, persistencia e interfaz instaladas, conexión y clave existentes; no recrearlas.
+Es el despliegue histórico de robustez. El diagnóstico de transporte y el registro
+del cierre no requirieron desplegar la aplicación. Este manifiesto histórico no
+incluye las etiquetas del mantenimiento editorial; esas etiquetas solo serán
+visibles en Salesforce después de un despliegue autorizado de los metadatos afectados.
 Desde salesforce/:
 
 ```powershell
 npm.cmd ci --ignore-scripts
 npm.cmd run test:unit
-sf.cmd project deploy start --manifest manifest/fase-5.xml --target-org p05-tarifas-dev --test-level RunSpecifiedTests --tests P05ConsultaTarifaTest --tests P05TarifasServicioTest --tests P05TarifasControladorTest --wait 10
+sf.cmd project deploy start --manifest manifest/robustez.xml --target-org p05-tarifas-dev --test-level RunSpecifiedTests --tests P05ConsultaTarifaTest --tests P05TarifasServicioTest --tests P05TarifasControladorTest --wait 10
 ```
 
 Comprobar el resultado final de despliegue. El manifiesto contiene siete clases existentes
-y un LWC; requiere la fase 4 instalada. No despliega permisos ni credenciales. .forceignore excluye Jest y sus
+y un LWC; requiere la interfaz instalada. No despliega permisos ni credenciales. .forceignore excluye Jest y sus
 archivos de prueba del despliegue. Dependencias locales con lockfile, sin herramientas
 globales. Esta instalación incremental no acredita una instalación desde cero.
 
@@ -92,9 +102,9 @@ Comprobar cantidad inválida, aislamiento del histórico/detalle y un fallo sin 
 éxito anterior. Cerrar los procesos propios, verificar puerto libre y repetir únicamente
 lectura del histórico/detalle. Conservar las instantáneas válidas y evidencia saneada.
 No alterar el reloj ni relajar otras validaciones para forzar el resultado. El margen
-temporal de fase 5 está documentado en [CLIENTE_APEX](CLIENTE_APEX.md).
-Pruebas aisladas y matriz real históricas en [FASE-5](FASE-5.md).
+temporal de la revisión de robustez está documentado en [CLIENTE_APEX](CLIENTE_APEX.md).
+Pruebas aisladas y matriz real históricas en [ROBUSTEZ-VERIFICADA](ROBUSTEZ-VERIFICADA.md).
 El cierre aceptado no autoriza repetir estas operaciones sin un nuevo encargo.
 
-Resultados históricos: [estado de fase 5](ESTADO-FASE-5.md).
+Resultados históricos: [estado de la revisión de robustez](ESTADO-ROBUSTEZ.md).
 Estado y cierre aceptado: [STATUS](STATUS.md).

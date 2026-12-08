@@ -12,7 +12,8 @@ jest.mock('@salesforce/apex/P05TarifasControlador.listarPropias',()=>({default:j
 jest.mock('@salesforce/apex/P05TarifasControlador.obtener',()=>({default:jest.fn()}),{virtual:true});
 const flush=async()=>{for(let i=0;i<10;i++)await Promise.resolve();};
 const deferred=()=>{let resolve,reject;const promise=new Promise((a,b)=>{resolve=a;reject=b;});return {promise,resolve,reject};};
-const quote=(id='one')=>({recordId:id,reference:'P05-'+id,productName:'Producto de prueba',productCode:'PROD-001',
+const references={one:'P05-000001',old:'P05-000000',a:'P05-000002',b:'P05-000003',new:'P05-000004'};
+const quote=(id='one')=>({recordId:id,reference:references[id],productName:'Producto de prueba',productCode:'PROD-001',
 quantity:3,unitPrice:19.9,totalPrice:59.7,currencyCode:'EUR',createdAt:'2026-11-19T10:00:00.000Z',
 issuedAt:'2026-11-19T10:00:00.000Z',validUntil:'2026-11-20T10:00:00.000Z',serverNow:'2026-11-19T12:00:00.000Z',
 notice:'Información obtenida en esta consulta; no se actualiza automáticamente'});
@@ -47,7 +48,7 @@ test.each(['','0','-1','1.5','10001'])('cantidad inválida %s no envía',async v
 test('producto obligatorio sin envío',async()=>{await mount();clickSave();await flush();expect(consultarYGuardar).not.toHaveBeenCalled();});
 test('envía solo producto y cantidad, confirma persistencia y formato monetario',async()=>{
  await mount();select();clickSave();await flush();expect(consultarYGuardar).toHaveBeenCalledWith({productId:'product-id',quantity:3});
- expect(root().querySelector('[data-message="confirmation"]').textContent).toContain('P05-one guardada');
+ expect(root().querySelector('[data-message="confirmation"]').textContent).toContain('P05-000001 guardada');
  const nums=root().querySelectorAll('lightning-formatted-number');expect(nums).toHaveLength(2);
  expect(Number(nums[0].minimumFractionDigits)).toBe(2);expect(Number(nums[1].maximumFractionDigits)).toBe(2);
  expect(root().textContent).toContain(quote().notice);expect(root().textContent).toContain('Zona horaria');
@@ -69,10 +70,10 @@ test('fallo inesperado no expone detalles ni reintenta',async()=>{
  expect(root().textContent).toContain('Revisa Mis consultas');expect(consultarYGuardar).toHaveBeenCalledTimes(1);
 });
 test('nuevo error no conserva un éxito anterior como resultado nuevo',async()=>{
- await mount();select();clickSave();await flush();expect(root().textContent).toContain('P05-one guardada');
+ await mount();select();clickSave();await flush();expect(root().textContent).toContain('P05-000001 guardada');
  consultarYGuardar.mockRejectedValue(new Error('private'));clickSave();await flush();
  expect(root().querySelector('[data-message="confirmation"]').textContent).toBe('');
- expect(root().textContent).not.toContain('Tarifa guardada:');expect(root().textContent).not.toContain('P05-one guardada');
+ expect(root().textContent).not.toContain('Tarifa guardada:');expect(root().textContent).not.toContain('P05-000001 guardada');
 });
 test('guardado confirmado sobrevive al error de refresco',async()=>{
  await mount();listarPropias.mockRejectedValue(new Error('read failed'));select();clickSave();await flush();
@@ -82,18 +83,18 @@ test('guardado confirmado sobrevive al error de refresco',async()=>{
 });
 test('histórico y detalle son lecturas, sin guardado',async()=>{
  listarPropias.mockResolvedValue([quote('old')]);await mount();row('old');await flush();
- expect(obtener).toHaveBeenCalledWith({recordId:'old'});expect(root().textContent).toContain('Detalle histórico: P05-old');
+ expect(obtener).toHaveBeenCalledWith({recordId:'old'});expect(root().textContent).toContain('Detalle histórico: P05-000000');
  root().querySelector('[data-action="refresh"]').click();await flush();expect(consultarYGuardar).not.toHaveBeenCalled();
 });
 test('detalle tardío no pisa selección posterior',async()=>{
  listarPropias.mockResolvedValue([quote('a'),quote('b')]);const a=deferred(),b=deferred();obtener.mockReturnValueOnce(a.promise).mockReturnValueOnce(b.promise);
  await mount();row('a');row('b');b.resolve(quote('b'));await flush();a.resolve(quote('a'));await flush();
- expect(root().textContent).toContain('Detalle histórico: P05-b');expect(root().textContent).not.toContain('Detalle histórico: P05-a');
+ expect(root().textContent).toContain('Detalle histórico: P05-000003');expect(root().textContent).not.toContain('Detalle histórico: P05-000002');
 });
 test('respuesta de guardado tardía confirma referencia sin pisar detalle seleccionado',async()=>{
  listarPropias.mockResolvedValue([quote('old')]);const pending=deferred();consultarYGuardar.mockReturnValue(pending.promise);
  await mount();select();clickSave();row('old');await flush();pending.resolve(quote('new'));await flush();
- expect(root().textContent).toContain('P05-new guardada');expect(root().textContent).toContain('Detalle histórico: P05-old');
+ expect(root().textContent).toContain('P05-000004 guardada');expect(root().textContent).toContain('Detalle histórico: P05-000000');
 });
 test('refresco reemplaza filas sin duplicarlas',async()=>{
  listarPropias.mockResolvedValue([quote()]);await mount();select();clickSave();await flush();
@@ -133,7 +134,7 @@ test('fallo de referencia conserva confirmación sin reintentos',async()=>{
  await mount();select();clickSave();await flush();obtenerHora.mockRejectedValue(new Error('private'));
  window.dispatchEvent(new Event('focus'));await flush();jest.advanceTimersByTime(3000);await flush();
  expect(root().querySelector('[data-message="validity"]').textContent).toContain('pendiente');
- expect(root().textContent).toContain('P05-one guardada');expect(root().textContent).not.toContain('private');
+ expect(root().textContent).toContain('P05-000001 guardada');expect(root().textContent).not.toContain('private');
  expect(obtenerHora).toHaveBeenCalledTimes(1);
 });
 test('referencia tardía no sustituye la de un nuevo detalle',async()=>{

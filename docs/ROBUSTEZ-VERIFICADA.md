@@ -1,9 +1,14 @@
-# Fase 5 — robustez temporal y verificación de fallos
+# Robustez temporal y verificación de fallos
 
-Base publicada: `bece641edf2f6293a6df177327dac6697653b9a4`, posterior a fase 4
+> Registro histórico anterior a la aceptación de V1. Estado vigente en
+> [STATUS](STATUS.md). Las denominaciones de navegación corresponden a los
+> metadatos actuales; los JSON y capturas conservan la evidencia original.
+
+
+Base publicada: `bece641edf2f6293a6df177327dac6697653b9a4`, posterior a la verificación de interfaz
 `df23ec6fcbe3305b3a2250a251a774dd6cb1033f`. La evidencia anterior se conserva en
-[FASE-4](FASE-4.md) y [evidencias-fase-4.json](evidencias-fase-4.json).
-El despliegue de esta fase es incremental; no acredita instalación limpia.
+[INTERFAZ-VERIFICADA](INTERFAZ-VERIFICADA.md) y [evidencias-interfaz.json](evidencias-interfaz.json).
+El despliegue de esta verificación es incremental; no acredita instalación limpia.
 
 ## Política temporal
 
@@ -18,7 +23,7 @@ El despliegue de esta fase es incremental; no acredita instalación limpia.
   Si caduca antes del DML: INVALID_RESPONSE; si el trigger impide insertar:
   SAVE_FAILED y rollback. No existe permiso especial de inserción para pruebas.
 - Emisión y vencimiento se conservan sin desplazamientos; los campos Salesforce
-  siguen teniendo la resolución de segundos comprobada en fases anteriores.
+  siguen teniendo la resolución de segundos comprobada en verificaciones anteriores.
   El contrato y sus fronteras se validan con los milisegundos originales.
 - No se modifica ningún reloj, NTP, precio, correlación ni regla de integridad.
 
@@ -55,10 +60,10 @@ un comando explícito; no hay control desde el LWC ni endpoints administrativos.
 El escenario se lee de un archivo local ignorado. Cada fallo inducido ocurre
 después de la autenticación y validación normales. La clave persistente no cambia.
 
-Preparar `.local/phase5/scenario.txt` con `valid` y, desde proveedor/:
+Preparar `.local/fallos/scenario.txt` con `valid` y, desde proveedor/:
 
 ```powershell
-node --env-file=.env scripts/serve-faults.ts --enable-fault-tests ../.local/phase5/scenario.txt
+node --env-file=.env scripts/serve-faults.ts --enable-fault-tests ../.local/fallos/scenario.txt
 ```
 
 Escenarios: valid, unauthorized, rate-limit, unavailable, inconsistent, expired,
@@ -68,7 +73,7 @@ y future alteran exclusivamente respuestas del banco, conservando 24 horas exact
 no cambian el reloj ni el proveedor normal. La prueba 401 desde Salesforce es un
 rechazo deliberado posterior a una autenticación válida; no acredita una clave
 incorrecta en Salesforce. Esa comprobación existe por HTTP local con secreto efímero
-y como evidencia histórica de fase 1B, sin repetir la sustitución de clave.
+y como evidencia histórica de la verificación de conexión, sin repetir la sustitución de clave.
 
 Antes de exponerlo, autorizar túnel, puerto, finalidad y duración; registrar endpoint,
 ajustes y procesos propios para restaurarlos. El archivo de escenario no se sirve.
@@ -82,7 +87,7 @@ del controlador se verifican en pruebas Apex y en el recorrido LWC.
 
 ## Capas de verificación
 
-| Capa | Verificación de fase 5 | Límite |
+| Capa | Verificación de la revisión de robustez | Límite |
 | --- | --- | --- |
 | Apex HttpCalloutMock | 40/40: cliente 18, servicio 14, controlador 8 | No acredita red |
 | Jest | 30/30: reloj desfasado, caducidad, latencia, suspensión, carreras y limpieza | No acredita permisos ni navegador Salesforce real |
@@ -107,18 +112,3 @@ La correlación final detectó dos recepciones con el mismo requestId ante 429 y
 503, frente a un callout Apex y un envío LWC. No se atribuye una sola entrega a
 esos casos. La capa que las repite no está aislada; el criterio de ausencia de
 repeticiones de extremo a extremo permanece pendiente, sin añadir idempotencia.
-
-## Archivos afectados
-
-| Grupo | Archivos modificados |
-| --- | --- |
-| Raíz | `.gitignore`, `AGENTS.md`, `README.md` |
-| Documentación vigente | `docs/CLIENTE_APEX.md`, `docs/CONEXION.md`, `docs/ENVIRONMENT.md`, `docs/PERSISTENCIA.md`, `docs/PROJECT_BRIEF.md`, `docs/SEGURIDAD.md`, `docs/STATUS.md`, `docs/USO.md`, `docs/openapi.json` |
-| Clases en `salesforce/force-app/main/default/classes/` | `P05ConsultaTarifa.cls`, `P05ConsultaTarifaTest.cls`, `P05TarifasServicio.cls`, `P05TarifasServicioTest.cls`, `P05TarifasControlador.cls`, `P05TarifasControladorTest.cls`, `P05TarifaVista.cls` |
-| LWC en `salesforce/force-app/main/default/lwc/p05Tarifas/` | `p05Tarifas.js`, `p05Tarifas.html`, `__tests__/p05Tarifas.test.js` |
-
-| Grupo | Archivos nuevos |
-| --- | --- |
-| Histórico y evidencia | `docs/FASE-4.md`, `docs/FASE-5.md`, `docs/evidencias-fase-5.json`, `docs/evidencias/fase-5/detalle-sin-proveedor.png` |
-| Banco y HTTP local | `proveedor/scripts/fault-harness.ts`, `proveedor/scripts/serve-faults.ts`, `proveedor/test/fault-http.test.ts` |
-| Despliegue y sonda | `salesforce/manifest/fase-5.xml`, `salesforce/scripts/verificar-fallo.apex` |

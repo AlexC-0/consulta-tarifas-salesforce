@@ -1,4 +1,4 @@
-# Ejecutar solo con una versión devuelta por /services/data de la organización P05 verificada.
+# Ejecutar solo con una versión devuelta por /services/data de la organización verificada.
 param(
     [Parameter(Mandatory = $true)]
     [ValidatePattern('^[0-9]{2,3}\.0$')]

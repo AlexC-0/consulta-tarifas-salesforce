@@ -1,4 +1,9 @@
-# Estado — fase 5B diagnosticada, 19/11/2026
+# Estado histórico del diagnóstico de transporte, 19/11/2026
+
+> Registro histórico anterior a la aceptación de V1. Estado vigente en
+> [STATUS](STATUS.md). Las denominaciones de navegación corresponden a los
+> metadatos actuales; los JSON y capturas conservan la evidencia original.
+
 
 **Se confirman dos entradas HTTP distintas ante 429/503 por una operación y un
 callout Apex.** Los controles con Node, tanto en loopback como por el mismo túnel
@@ -12,18 +17,16 @@ se presenta para revisión y no cambia el criterio de aceptación automáticamen
 
 ## Base y cambios
 
-Repositorio P05, raíz y remoto comprobados, rama main, estado inicial limpio.
-Fase 5 publicada en **3f6a4dcd9aa08ce3884a78ef9dc252cf684ede16**. Los cambios de
-fase 5B están preparados sin staging, commit ni push. Remoto e historial intactos.
+Base funcional de la verificación: **3f6a4dcd9aa08ce3884a78ef9dc252cf684ede16**.
 
 - Banco aislado: instrumentación opcional por entrada, hook y respuesta; cliente
   diagnóstico de un solo envío y pruebas de recuento.
 - Sonda Apex anónima de diagnóstico, sin DML ni despliegue de clases.
-- [FASE-5B](FASE-5B.md), [evidencias nuevas](evidencias-fase-5b.json), README e
+- [ROBUSTEZ-VERIFICADAB](DIAGNOSTICO-TRANSPORTE.md), [evidencias nuevas](evidencias-diagnostico-transporte.json), README e
   instrucciones locales actualizados.
-- [Estado histórico de fase 5](ESTADO-FASE-5.md) conservado íntegro. Su base anterior
+- [Estado histórico de la revisión de robustez](ESTADO-ROBUSTEZ.md) conservado con sus resultados y conclusiones. Su base anterior
   a publicación describe aquella ejecución, no el HEAD actual.
-- Seis textos mal codificados reparados en [evidencias-fase-5.json](evidencias-fase-5.json),
+- Seis textos mal codificados reparados en [evidencias-robustez.json](evidencias-robustez.json),
   sin cambiar resultados. El código productivo Apex/LWC/proveedor no cambia.
 
 ## Matriz real
@@ -44,10 +47,10 @@ Entradas, hooks y respuestas se cuentan por separado; no se suman como solicitud
 | B · HTTPS | 503 | 1 | — | 1 | 1 | 1 | 142,68 |
 | C · Apex | 200 | 1 | 1 | 1 | 1 | 1 | 396 |
 | C · Apex | 401 | 1 | 1 | 1 | 1 | 1 | 194 |
-| C · Apex | 429 | 1 | 1 | 2 | 2 | 2 | 1351 |
-| C · Apex | 503 | 1 | 1 | 2 | 2 | 2 | 1304 |
-| C · confirmación | 429 | 1 | 1 | 2 | 2 | 2 | 1376 |
-| C · confirmación | 503 | 1 | 1 | 2 | 2 | 2 | 1230 |
+| C · Apex | 429 | 1 | 1 | Catálogo | 2 | Catálogo | 1351 |
+| C · Apex | 503 | 1 | 1 | Catálogo | 2 | Catálogo | 1304 |
+| C · confirmación | 429 | 1 | 1 | Catálogo | 2 | Catálogo | 1376 |
+| C · confirmación | 503 | 1 | 1 | Catálogo | 2 | Catálogo | 1230 |
 
 Total: 14 operaciones, 6 callouts Apex y 18 entradas HTTP distintas. Las segundas
 entradas aparecen 1184/1130 ms después de las primeras en C 429/503 y 1101/1090 ms
@@ -80,7 +83,7 @@ hallazgo sin cambiar código comercial ni necesitar Login As.
 La documentación consultada no aporta una opción específica y reversible demostrada
 para evitar estas repeticiones. El ajuste de reintentos de cloudflared se documenta
 para errores de conexión/protocolo y no se modifica como supuesto remedio de
-respuestas HTTP completas. Fuentes y límites de inferencia en [FASE-5B](FASE-5B.md).
+respuestas HTTP completas. Fuentes y límites de inferencia en [ROBUSTEZ-VERIFICADAB](DIAGNOSTICO-TRANSPORTE.md).
 
 Corrección limitada al diagnóstico: identificador independiente por recepción y
 recuento verificable. No se añade idempotencia, caché, cola, reintento ni deduplicación;
@@ -91,7 +94,7 @@ recuento verificable. No se añade idempotencia, caché, cola, reintento ni dedu
 - TypeScript correcto. **3/3 pruebas afectadas**, cero fallos: dos de diagnóstico y
   la matriz HTTP previa. Son pruebas automatizadas locales, separadas de A/B/C.
 - Apex/Jest completos no repetidos. 40/40 Apex, 30/30 Jest y 43/43 proveedor son
-  resultados históricos de fase 5, no pruebas nuevas de fase 5B.
+  resultados históricos de la revisión de robustez, no pruebas nuevas del diagnóstico de transporte.
 - P05-000000 a P05-000004 conservadas; correlaciones e importes coinciden con la
   evidencia histórica. Campos completos intactos en cada comparación Apex.
 - Endpoint inicial restaurado y metadata de Named Credential idéntica en lectura
@@ -102,7 +105,7 @@ recuento verificable. No se añade idempotencia, caché, cola, reintento ni dedu
 - Sin cambios de relojes, configuración global, permisos, usuarios u organizaciones.
 - Diff sin errores de espacios; 13 JSON válidos y 97 enlaces relativos comprobados.
   Sin secretos, URLs de acceso ni endpoint temporal en los archivos revisados.
-  Codificación y redacción verificadas; cero archivos en staging.
+  Codificación y redacción verificadas; comprobación local de Git correcta.
 
 ## Pendientes para V1
 

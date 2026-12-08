@@ -1,4 +1,4 @@
-// HTTP loopback con secreto efímero; no cambia la clave de P05.
+// HTTP loopback con secreto efímero; no cambia la clave persistente del proveedor.
 import assert from 'node:assert/strict';
 import { randomBytes, randomUUID } from 'node:crypto';
 import { buildApp } from '../src/app.ts';

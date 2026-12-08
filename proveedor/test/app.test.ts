@@ -130,7 +130,7 @@ test('el proceso falla al arrancar sin secreto', () => {
   });
   assert.equal(result.status, 1);
   assert.equal(result.stdout, '');
-  assert.match(result.stderr, /No se pudo iniciar P05/);
+  assert.match(result.stderr, /No se pudo iniciar el proveedor de tarifas: comprueba el secreto local y la disponibilidad de 127\.0\.0\.1:3055\./);
 });
 
 // Resultados esperados independientes del catálogo: detectan errores de precio/cálculo.

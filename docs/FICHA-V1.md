@@ -1,4 +1,4 @@
-# P05 — Ficha técnica V1
+# Consulta de tarifas — Ficha técnica V1
 
 **V1 completada y aceptada dentro del alcance documentado, con limitaciones conocidas.**
 Aceptación definitiva: **19/11/2026**, sobre la revisión publicada `061485d`.
@@ -31,7 +31,7 @@ flowchart LR
 Node.js 24, TypeScript y Fastify 5; contrato OpenAPI 3.1 y validación Ajv en tests.
 Apex, Product2, ConsultaTarifa__c, trigger de integridad, Custom Permission y tres
 Permission Sets. LWC con DTO de nivel superior y SLDS. Pruebas Node, HttpCalloutMock
-y Jest. Herramientas/versiones comprobadas por fase en [ENVIRONMENT](ENVIRONMENT.md).
+y Jest. Herramientas/versiones comprobadas por verificación en [ENVIRONMENT](ENVIRONMENT.md).
 
 ## Decisiones técnicas
 
@@ -46,16 +46,16 @@ y Jest. Herramientas/versiones comprobadas por fase en [ENVIRONMENT](ENVIRONMENT
 
 ## Pruebas y demostración
 
-- Fase 5: 40/40 Apex, 30/30 Jest y 43/43 proveedor; ocho componentes desplegados
-  incrementalmente. Cifras históricas, no una ejecución nueva en fase 6.
+- Revisión de robustez: 40/40 Apex, 30/30 Jest y 43/43 proveedor; ocho componentes desplegados
+  incrementalmente. Cifras históricas, no una ejecución nueva en la revisión estática.
 - Recorrido comercial de demostración con perfil mínimo, guardado, detalle ajeno
-  denegado, fallos seguros y lectura sin proveedor en fases 4–5.
-- Fase 5B: 14 operaciones, seis callouts y 18 entradas HTTP; dos recepciones ante
+  denegado, fallos seguros y lectura sin proveedor en revisiones de interfaz y robustez.
+- Diagnóstico de transporte: 14 operaciones, seis callouts y 18 entradas HTTP; dos recepciones ante
   429/503 por callout Apex, con una en controles Node; tres pruebas locales afectadas.
-- Cinco instantáneas conservadas al final de 5B. No son métricas de adopción ni carga.
+- Cinco instantáneas conservadas al final del diagnóstico de transporte. No son métricas de adopción ni carga.
 
-[Matriz y evidencias concretas](ACEPTACION-V1.md) · [evidencia 5](evidencias-fase-5.json)
-· [evidencia 5B](evidencias-fase-5b.json) · [captura limitada del histórico sin proveedor](evidencias/fase-5/detalle-sin-proveedor.png).
+[Matriz y evidencias concretas](ACEPTACION-V1.md) · [evidencia de robustez](evidencias-robustez.json)
+· [evidencia de transporte](evidencias-diagnostico-transporte.json) · [captura limitada del histórico sin proveedor](evidencias/robustez/detalle-sin-proveedor.png).
 
 ## Reproducción y límites
 
@@ -72,5 +72,5 @@ La [aceptación definitiva](ACEPTACION-V1.md) establece la garantía de ausencia
 reintentos programados en la aplicación y acepta la limitación externa de transporte.
 También acepta el despliegue incremental comprobado y la instalación limpia
 documentada y revisada estáticamente, sin ejecución. Estas limitaciones no son
-tareas obligatorias pendientes de V1. El cierre no añade pruebas ni despliegues;
-su registro documental local queda pendiente de publicación.
+tareas obligatorias pendientes de V1. El cierre no añadió pruebas ni despliegues;
+su registro documental está publicado en `436cb8052847ef4ee68be7aaffa59a7c3957bddc`.

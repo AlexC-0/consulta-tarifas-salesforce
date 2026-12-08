@@ -16,7 +16,7 @@
     <fieldPermissions><editable>true</editable><field>ConsultaTarifa__c.EmitidaEn__c</field><readable>true</readable></fieldPermissions>
     <fieldPermissions><editable>true</editable><field>ConsultaTarifa__c.RecibidaEn__c</field><readable>true</readable></fieldPermissions>
     <fieldPermissions><editable>true</editable><field>ConsultaTarifa__c.CaducaEn__c</field><readable>true</readable></fieldPermissions>
-    <label>P05 Datos tarifas</label>
+    <label>Datos de tarifas</label>
     <objectPermissions><allowCreate>false</allowCreate><allowDelete>false</allowDelete><allowEdit>false</allowEdit><allowRead>true</allowRead><modifyAllRecords>false</modifyAllRecords><object>Product2</object><viewAllRecords>false</viewAllRecords></objectPermissions>
     <objectPermissions><allowCreate>true</allowCreate><allowDelete>false</allowDelete><allowEdit>false</allowEdit><allowRead>true</allowRead><modifyAllRecords>false</modifyAllRecords><object>ConsultaTarifa__c</object><viewAllRecords>false</viewAllRecords></objectPermissions>
 

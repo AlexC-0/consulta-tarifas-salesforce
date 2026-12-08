@@ -1,7 +1,7 @@
-# Conexión P05 — configuración verificada y repetición
+# Conexión con el proveedor — configuración verificada y repetición
 
-La fase 3 añade guardado real e histórico sin callouts; véase [PERSISTENCIA](PERSISTENCIA.md). La fase 2 conserva las tres tarifas 200 y el 404; la fase 1B conserva 200 → 401 → 200.
-Resultados en [STATUS](STATUS.md); evidencia en [evidencias-fase-1b.json](evidencias-fase-1b.json).
+La verificación de persistencia añade guardado real e histórico sin callouts; véase [PERSISTENCIA](PERSISTENCIA.md). La verificación de catálogo conserva las tres tarifas 200 y el 404; la verificación de conexión conserva 200 → 401 → 200.
+Resultados en [STATUS](STATUS.md); evidencia en [evidencias-conexion.json](evidencias-conexion.json).
 Proveedor y túnel quedaron cerrados. No crear otro Playground ni regenerar la clave.
 
 ## Destino y herramientas
@@ -22,7 +22,7 @@ sf.cmd api request rest /services/data/ --target-org p05-tarifas-dev
 El proyecto actual ya contiene sfdx-project.json y cls-meta.xml con 68.0.
 prepare-project.ps1 es histórico y prepara solo las dos clases iniciales; no es un
 instalador de V1 ni debe ejecutarse sobre este checkout. Para el orden completo
-revisado, seguir [INSTALACION](INSTALACION.md), sin ejecutarlo en fase 6.
+revisado, seguir [INSTALACION](INSTALACION.md), revisado sin ejecución contra Salesforce.
 
 ## Proveedor y secreto
 
@@ -43,8 +43,8 @@ fuera de código, argumentos y registros. No cambiar credenciales ajenas.
 
 ## Reloj
 
-La fase 5 admite como máximo 1000 ms de emisión futura y rechaza toda caducidad,
-sin modificar relojes ni configuración NTP. En fase 1B se diagnosticaron 2,08 s de adelanto y se ejecutó,
+La revisión de robustez admite como máximo 1000 ms de emisión futura y rechaza toda caducidad,
+sin modificar relojes ni configuración NTP. En la verificación de conexión se diagnosticaron 2,08 s de adelanto y se ejecutó,
 con autorización expresa y elevación de Windows, una resincronización puntual.
 Ese ajuste es evidencia histórica, no un paso operativo actual. No alterar fechas
 del proveedor normal para superar pruebas. [Contrato temporal](CLIENTE_APEX.md).
@@ -68,17 +68,17 @@ No añadir autenticación por correo, incompatible con el callout no interactivo
 
 ## Metadata reproducible sin secretos
 
-Configuración comprobada:
+Configuración de integración conservada y etiquetas publicables:
 
 | Elemento | Valor |
 | --- | --- |
-| External Credential | P05_Proveedor_Externo; Custom |
+| External Credential | **Proveedor de tarifas externo** (`P05_Proveedor_Externo`); Custom |
 | Principal | P05_Compartido; NamedPrincipal; secuencia 1 |
 | Parámetro protegido | ApiKey; encrypted=true |
 | Cabecera | X-API-Key = {!$Credential.P05_Proveedor_Externo.ApiKey}; secuencia 1 |
-| Named Credential | P05_Proveedor; SecuredEndpoint; callouts habilitados |
+| Named Credential | **Proveedor de tarifas** (`P05_Proveedor`); SecuredEndpoint; callouts habilitados |
 | Opciones | Merge fields en cabecera activado; Authorization automática desactivada |
-| Permission Set | P05_Conexion_Proveedor; principal, clase P05ConsultaTarifa y lectura UserExternalCredential |
+| Permission Set | **Conexión con el proveedor de tarifas** (`P05_Conexion_Proveedor`); principal, clase P05ConsultaTarifa y lectura UserExternalCredential |
 
 External Credential y Permission Set están en force-app.
 Named Credential es una plantilla sin endpoint temporal, dentro de templates/.
@@ -94,7 +94,7 @@ El siguiente fragmento muestra únicamente la preparación del paquete de conexi
 una vez desplegado el cliente, desde salesforce/:
 
 ```powershell
-.\scripts\prepare-connection.ps1 -Endpoint https://URL-TEMPORAL.trycloudflare.com
+.\scripts\prepare-connection.ps1 -Endpoint https://conexion-ficticia.trycloudflare.com
 sf.cmd project deploy start --metadata-dir ..\.local\connection-metadata --target-org p05-tarifas-dev --wait 10
 ```
 
@@ -133,25 +133,25 @@ Esperado: HTTP 200, PROD-001, cantidad 3, EUR, 19.90, 59.70, UUID y 24 horas.
 Guardar únicamente los campos que emite el script y correlacionar requestId con
 el log mínimo del proveedor. No copiar la salida completa de depuración.
 
-En fase 1B la prueba negativa sustituyó temporalmente el parámetro protegido y lo
-restauró. No repetir ese procedimiento en fase 5: la clave persistente se conserva.
+En la verificación de conexión la prueba negativa sustituyó temporalmente el parámetro protegido y lo
+restauró. No repetir ese procedimiento en la revisión de robustez: la clave persistente se conserva.
 El banco aislado rechaza deliberadamente con 401 después de la autenticación normal,
 sin reemplazar secretos. La autenticación incorrecta real se comprueba por HTTP local
-con una clave efímera independiente. Véase [FASE-5](FASE-5.md).
+con una clave efímera independiente. Véase [ROBUSTEZ-VERIFICADA](ROBUSTEZ-VERIFICADA.md).
 
-Estas llamadas se ejecutan fuera de Test. Los 16 métodos del cliente de fase 2
-fueron ampliados a 18 en fase 5; los mocks no prueban red o permisos ordinarios.
-La demostración 1B se realizó como
+Estas llamadas se ejecutan fuera de Test. Los 16 métodos del cliente de la verificación de catálogo
+fueron ampliados a 18 en la revisión de robustez; los mocks no prueban red o permisos ordinarios.
+La demostración de conexión se realizó como
 System Administrator; no se atribuye a un comercial.
 
 Detener los procesos propios de proveedor y túnel, verificar puerto libre y
 registrar resultados saneados. No modificar procesos o configuraciones ajenos.
 
-## Repetición del catálogo de fase 2
+## Repetición del catálogo
 
 Con la organización existente, la clave conservada y un túnel autorizado activo,
 actualizar únicamente la URL de P05_Proveedor. No recrear External Credential,
-principal, parámetro protegido o permisos. En fase 2 se materializó la plantilla
+principal, parámetro protegido o permisos. En la verificación de catálogo se materializó la plantilla
 Named Credential bajo .local y se desplegó un paquete de un solo componente:
 únicamente cambió su URL. No versionar el endpoint temporal.
 
@@ -166,9 +166,9 @@ PROD-999 × 1 produce PRODUCT_NOT_FOUND y HTTP 404 en el proveedor.
 El script comprueba importes, rechazo del desconocido y cero DML; emite únicamente
 campos de tarifa o categoría/requestId, sin cuerpo externo. Correlacionar los cuatro
 UUID con los logs mínimos y conservar solo esa evidencia saneada.
-La prueba de clave incorrecta de fase 1B no se repite por rutina si no cambia
+La prueba de clave incorrecta de la verificación de conexión no se repite por rutina si no cambia
 la autenticación ni hay indicios de fallo. Cerrar los procesos propios al terminar.
-## Estado tras fase 3
+## Estado tras la verificación de persistencia
 
 Conexión y clave existentes reutilizadas. Se actualizó solo la URL temporal para
 la demostración autorizada; proveedor y túnel cerrados después. La instantánea
@@ -178,8 +178,8 @@ secretos para leerla. La siguiente exposición temporal requiere autorización a
 Los scripts antiguos consulta-demo.apex y consulta-catalogo.apex consultan sin
 guardar. Para el servicio de persistencia, usar las transacciones separadas de
 [PERSISTENCIA](PERSISTENCIA.md). Los resultados actuales están en
-[evidencias-fase-3.json](evidencias-fase-3.json).
-## Estado tras fase 4
+[evidencias-persistencia.json](evidencias-persistencia.json).
+## Estado tras la verificación de interfaz
 
 Demostración comercial real mediante LWC; la demo administrativa no se presentó
 como prueba del comercial. Solo cambió el endpoint temporal; clave conservada.
@@ -187,5 +187,5 @@ El conjunto de conexión añade lectura UserExternalCredential, necesaria en el 
 mínimo para usar el principal asignado; sin edición ni administración de credenciales.
 [Seguridad](SEGURIDAD.md). P05-000001 guardada y correlacionada. Proveedor/túnel
 detenidos; histórico/detalle comerciales comprobados tras recarga y tras un fallo
-de consulta externa. Sincronización puntual con autorización expresa de fase 4.
-No reabrir túnel para leer histórico ni recrear credenciales. [Evidencia](evidencias-fase-4.json).
+de consulta externa. Sincronización puntual con autorización expresa de la verificación de interfaz.
+No reabrir túnel para leer histórico ni recrear credenciales. [Evidencia](evidencias-interfaz.json).

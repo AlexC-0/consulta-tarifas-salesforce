@@ -1,4 +1,4 @@
-# P05 — Consulta de tarifas de proveedor desde Salesforce
+# Consulta de tarifas de proveedor desde Salesforce
 
 **V1 completada y aceptada dentro del alcance documentado, con limitaciones conocidas.**
 Cierre definitivo registrado el **19/11/2026** sobre la revisión final publicada.
@@ -9,15 +9,16 @@ con HTTP local y HTTPS acota el tramo, sin identificar su componente interno.
 
 Revisión final publicada: `061485df3455dab9296950a7bdf5df33630ab069`.
 Diagnóstico de transporte publicado: `756e931dbb2e78f4d3bdf64c762738f71344e976`.
-Implementación funcional: fase 5 en `3f6a4dcd9aa08ce3884a78ef9dc252cf684ede16`.
-La aceptación es efectiva; esta actualización documental local queda pendiente de
-publicación. No añade pruebas ni despliegues a las evidencias históricas.
+Implementación funcional: `3f6a4dcd9aa08ce3884a78ef9dc252cf684ede16`.
+Registro de cierre publicado: `436cb8052847ef4ee68be7aaffa59a7c3957bddc`.
+La aceptación del 19/11/2026 y sus evidencias históricas se conservan.
 Proveedor, catálogo y datos de demostración simulados; no es un servicio en producción.
 
 ## Acceso y componentes
 
-Iniciador de aplicaciones → **P05 Tarifas** → **Consulta de tarifas**.
-Perfil mínimo y tres conjuntos P05: datos, consulta y conexión. [Guía de uso](docs/USO.md).
+Iniciador de aplicaciones → **Tarifas de proveedor** → **Consulta de tarifas**.
+Perfil mínimo y tres conjuntos: **Datos de tarifas**, **Consultar tarifas** y
+**Conexión con el proveedor de tarifas**. [Guía de uso](docs/USO.md).
 
 - Proveedor Node.js/TypeScript/Fastify, autenticado, catálogo ficticio e importes en céntimos.
 - Cliente Apex: contrato estricto, correlación y timeout de diez segundos, sin reintentos programados en la aplicación.
@@ -45,13 +46,13 @@ El LWC usa hora de Salesforce y tiempo monotónico; actualiza la referencia al
 reanudar la vista. La latencia puede dejar la vigencia pendiente de verificar.
 No hay sondeo al proveedor ni renovación de instantáneas.
 
-Fase 5 publicada: despliegue incremental de ocho componentes y **40/40 Apex**. **30/30 Jest**,
+Resultados históricos de `3f6a4dc`: despliegue incremental de ocho componentes y **40/40 Apex**. **30/30 Jest**,
 **43/43 pruebas del proveedor**, incluida matriz HTTP local real, y TypeScript correcto.
 Resultados externos, conservación de datos, restauración y límites en [STATUS](docs/STATUS.md).
 Instalación incremental comprobada; [instalación limpia documentada](docs/INSTALACION.md)
 y revisada estáticamente, sin ejecución desde cero. Este alcance está aceptado para V1.
 
-Fase 5B: TypeScript correcto y **3/3 pruebas afectadas**. Matriz A/B/C de 14
+Diagnóstico histórico de transporte (`756e931`): TypeScript correcto y **3/3 pruebas afectadas**. Matriz A/B/C de 14
 operaciones: una entrada por caso local y HTTPS; dos por callout Apex ante 429/503,
 confirmadas una vez por estado. Sin cambio de código desplegable ni nuevo recorrido
 comercial. Se acepta la ausencia de reintentos programados en la aplicación, sin
@@ -61,11 +62,11 @@ limitaciones no constituyen tareas obligatorias pendientes de V1.
 ## Documentación
 
 [Estado](docs/STATUS.md) · [matriz de aceptación](docs/ACEPTACION-V1.md) · [ficha técnica](docs/FICHA-V1.md).
-[Instalación y reproducción](docs/INSTALACION.md) · [uso](docs/USO.md) · [diagnóstico fase 5B](docs/FASE-5B.md) · [fase 5](docs/FASE-5.md).
+[Instalación y reproducción](docs/INSTALACION.md) · [uso](docs/USO.md) · [diagnóstico de transporte](docs/DIAGNOSTICO-TRANSPORTE.md) · [revisión de robustez](docs/ROBUSTEZ-VERIFICADA.md).
 [Modelo](docs/MODELO.md) · [seguridad](docs/SEGURIDAD.md) · [persistencia](docs/PERSISTENCIA.md).
 [Cliente HTTP](docs/CLIENTE_APEX.md) · [OpenAPI](docs/openapi.json) · [conexión](docs/CONEXION.md).
 [Alcance](docs/PROJECT_BRIEF.md) · [entorno](docs/ENVIRONMENT.md).
-Históricos: [estado de fase 5B](docs/ESTADO-FASE-5B.md), [estado de fase 5](docs/ESTADO-FASE-5.md), [fase 4](docs/FASE-4.md), [fase 3](docs/FASE-3.md), [fase 2](docs/FASE-2.md), [fase 1B](docs/FASE-1B.md).
+Históricos: [estado de diagnóstico de transporte](docs/ESTADO-DIAGNOSTICO.md), [estado de la revisión de robustez](docs/ESTADO-ROBUSTEZ.md), [verificación de interfaz](docs/INTERFAZ-VERIFICADA.md), [verificación de persistencia](docs/PERSISTENCIA-VERIFICADA.md), [verificación de catálogo](docs/CATALOGO-VERIFICADO.md), [verificación de conexión](docs/CONEXION-VERIFICADA.md).
 
 Organización y clave ya existen. Leer el histórico solo requiere Salesforce.
 Cada nueva consulta satisfactoria crea otra instantánea; no repetirla como lectura.

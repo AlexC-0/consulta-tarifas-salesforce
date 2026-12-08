@@ -1,4 +1,9 @@
-# Estado — fase 3 completada, 19/11/2026
+# Persistencia verificada, 19/11/2026
+
+> Registro histórico anterior a la aceptación de V1. Estado vigente en
+> [STATUS](STATUS.md). Las denominaciones de navegación corresponden a los
+> metadatos actuales; los JSON y capturas conservan la evidencia original.
+
 
 Servidor completo: Product2 + cantidad → autorización/validación → HTTPS →
 respuesta validada → ConsultaTarifa__c persistida. Histórico propio sin callouts.
@@ -6,12 +11,12 @@ V1 no terminada: quedan LWC, demostración comercial y matriz final de fallos re
 
 ## Base y alcance
 
-Base de fase 2: `ae25cecd4ae10b9a7ecf9f03552074937f0e6982`.
+Base de la verificación de catálogo: `ae25cecd4ae10b9a7ecf9f03552074937f0e6982`.
 
-Organización P05 reutilizada e identidad contrastada antes de desplegar.
+Organización del proyecto reutilizada e identidad contrastada antes de desplegar.
 Destino explícito p05-tarifas-dev, API 68.0, Developer Edition.
 Se mantienen cliente, contrato, secreto y conexión anteriores.
-[Histórico fase 2](FASE-2.md), [fase 1B](FASE-1B.md) y sus JSON se conservan.
+[Histórico del catálogo](CATALOGO-VERIFICADO.md), [verificación de conexión](CONEXION-VERIFICADA.md) y sus JSON se conservan.
 
 ## Implementación
 
@@ -50,13 +55,13 @@ servicio en transacciones Queueable exclusivamente de test; sin bypass del guard
 
 | Comprobación | Resultado |
 | --- | --- |
-| Despliegue incremental final con manifest/fase-3.xml | Succeeded, **25 componentes**, 0 errores |
+| Despliegue incremental final con manifest/persistencia.xml | Succeeded, **25 componentes**, 0 errores |
 | P05ConsultaTarifaTest | **16/16** aprobadas |
 | P05TarifasServicioTest | **13/13** aprobadas |
 | Total Apex | **29 ejecutadas, 29 aprobadas, 0 fallidas**, sin advertencias de cobertura |
 | Named Credential para demostración | Succeeded, **1 componente**; únicamente nueva URL temporal |
 | Conversión DX local | Correcta, estado 0 |
-| Proveedor/OpenAPI | Sin cambios; 42/42 de fase 2 reutilizadas, no repetidas |
+| Proveedor/OpenAPI | Sin cambios; 42/42 de la verificación de catálogo reutilizadas, no repetidas |
 
 Pruebas: todos los campos guardados, cantidades 1/10000, total máximo
 9999999900.00, nombre 255 caracteres, validación previa, producto inactivo/sin
@@ -68,7 +73,7 @@ sin nuevas cuentas persistentes.
 
 ## Carga real
 
-Se asignaron al administrador P05 los conjuntos nuevos P05_Datos_Tarifas y
+Se asignaron al administrador del destino autorizado los conjuntos nuevos P05_Datos_Tarifas y
 P05_Consultar_Tarifas. P05_Conexion_Proveedor ya estaba asignado.
 No se ampliaron privilegios generales.
 
@@ -90,7 +95,7 @@ El caso negativo se ejecutó antes del guardado satisfactorio: recuentos 0 → 0
 La consulta válida posterior dejó una instantánea, conservada como evidencia.
 Se contrastaron los requestId del registro y del 404 con los logs mínimos del
 proveedor, exactamente una coincidencia por llamada.
-[Evidencia saneada completa](evidencias-fase-3.json), sin IDs de Salesforce.
+[Evidencia saneada completa](evidencias-persistencia.json), sin IDs de Salesforce.
 
 Perfil real confirmado: **System Administrator**, UserType Standard.
 Esto se distingue de los tests con usuarios mínimos y no acredita todavía una
@@ -110,29 +115,29 @@ persistente. Medición seleccionada previa: -93.1574 ms; posterior: +13.05225 ms
 (reloj local ligeramente por detrás). La llamada siguiente fue válida.
 No se alteraron fechas del proveedor ni validaciones del cliente.
 
-El Quick Tunnel de fase 3 se limitó a 127.0.0.1:3055 durante la
+El Quick Tunnel de la verificación de persistencia se limitó a 127.0.0.1:3055 durante la
 demostración. Binding verificado. Túnel y proveedor propios detenidos; puerto
 3055 sin listeners. La lectura posterior se ejecutó después de ese cierre.
 
 La clave y el principal se conservan. Se conservan los cuatro productos ficticios
 y la instantánea válida; no se borra automáticamente evidencia de negocio.
 El endpoint temporal queda inactivo hasta una nueva ejecución autorizada.
-No hay bloqueos pendientes para cerrar fase 3.
+No hay bloqueos pendientes para cerrar verificación de persistencia.
 
-## Límites de la fase
+## Límites de la verificación
 
 La interfaz LWC, el recorrido comercial y la matriz final de fallos reales quedaron
-fuera de esta fase. Su evolución se documenta en [STATUS](STATUS.md).
-La instalación probada es incremental sobre P05; no se ha ejecutado una instalación
+fuera de esta verificación. Su evolución se documenta en [STATUS](STATUS.md).
+La instalación probada es incremental sobre la organización existente; no se ha ejecutado una instalación
 limpia desde cero.
 
 ## Revisión local final
 
-Al finalizar la fase 3 se revisaron 74 archivos versionables: nueve JSON/plantillas, 30 XML/plantillas,
+Al finalizar la verificación de persistencia se revisaron 74 archivos versionables: nueve JSON/plantillas, 30 XML/plantillas,
 tres scripts PowerShell y 39 enlaces relativos correctos. Clave, ID/dominio/usuario
 privado y URL temporal ausentes de los archivos versionables, comprobados en memoria
 sin mostrar valores. .env, .local y .sf siguen excluidos de Git.
-Resultados de fase 2 conservados.
+Resultados de la verificación de catálogo conservados.
 
 Se conservan originales, herramientas, evidencia saneada y conversión local.
 No se guardaron logs de depuración Apex completos. Puerto 3055 libre al cierre.

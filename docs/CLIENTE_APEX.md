@@ -1,4 +1,4 @@
-# Cliente Apex — contrato vigente en fase 5
+# Cliente Apex — contrato vigente
 
 Operación interna: `P05ConsultaTarifa.consultar(String productCode, Decimal quantity)`.
 No es @AuraEnabled, no recibe URLs ni secretos y no realiza DML.
@@ -14,17 +14,17 @@ No es @AuraEnabled, no recibe URLs ni secretos y no realiza DML.
 - Un código válido desconocido llega al proveedor y puede producir 404.
   No hay lista de productos ni precios de catálogo dentro del cliente.
 
-La capa P05TarifasServicio de fase 3 resuelve el código desde Product2, comprueba permisos y guarda la instantánea. Este cliente HTTP permanece independiente y sin DML.
+La capa P05TarifasServicio resuelve el código desde Product2, comprueba permisos y guarda la instantánea. Este cliente HTTP permanece independiente y sin DML.
 
 ## Petición y respuesta
 
 Un único POST a `callout:P05_Proveedor/v1/tarifas/consultar`, timeout de 10 segundos,
 sin bucles de reintento en la aplicación. Salesforce incorpora la clave protegida
-desde la Named Credential. Fase 5B confirma dos entradas HTTP independientes ante
+desde la Named Credential. El diagnóstico de transporte confirma dos entradas HTTP independientes ante
 429/503 por un callout Apex y una en los controles Node por loopback/HTTPS.
 La divergencia queda acotada al recorrido externo de Apex, sin identificar su
 componente interno. No equiparar Limits.getCallouts() a recepciones del proveedor
-ni prometer entrega única. [Diagnóstico](FASE-5B.md) y [matriz](STATUS.md).
+ni prometer entrega única. [Diagnóstico](DIAGNOSTICO-TRANSPORTE.md) y [matriz](STATUS.md).
 
 Respuesta 200: Content-Type JSON, máximo 8192 caracteres y conjunto exacto de campos
 del contrato. Producto, cantidad y requestId deben coincidir con la petición.
@@ -77,4 +77,4 @@ errores HTTP/transporte, UUID por intento, ausencia de DML y reintentos.
 El mock acepta incluso PROD-123 para comprobar que el cliente no impone el catálogo.
 Pruebas aisladas no acreditan red ni permisos comerciales.
 La demostración real está en [STATUS](STATUS.md) y
-[evidencias-fase-2.json](evidencias-fase-2.json).
+[evidencias-catalogo.json](evidencias-catalogo.json).

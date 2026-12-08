@@ -27,7 +27,7 @@ private class P05TarifasServicioTest {
                 'quoteId' => UUID.randomUUID().toString(), 'productCode' => input.get('productCode'),
                 'quantity' => quantity, 'currency' => 'EUR', 'unitPrice' => unitPrice,
                 'totalPrice' => invalidResponse ? '0.00' : String.valueOf((Decimal.valueOf(unitPrice) * quantity).setScale(2)),
-                'issuedAt' => iso(issued), 'validUntil' => iso(issued.addHours(24)), 'tariffVersion' => 'tarifa-fase-3'
+                'issuedAt' => iso(issued), 'validUntil' => iso(issued.addHours(24)), 'tariffVersion' => 'tarifa-persistencia'
             }));
             return response;
         }
@@ -43,8 +43,8 @@ private class P05TarifasServicioTest {
     @TestSetup static void setupData() {
         Id profileId = [SELECT Id FROM Profile WHERE Name = 'Minimum Access - Salesforce' WITH SYSTEM_MODE LIMIT 1].Id;
         List<User> users = new List<User>();
-        for (String alias : new List<String>{'p05a','p05b','p05none','p05fun','p05data','p05fls','p05prod'}) {
-            users.add(new User(Alias=alias, LastName='P05 prueba '+alias,
+        for (String alias : new List<String>{'propio','ajeno','sinperm','funcion','datos','sintotal','sinprod'}) {
+            users.add(new User(Alias=alias, LastName='Escenario de permisos '+alias,
                 Email=alias+'@example.invalid', Username=UUID.randomUUID().toString()+'@example.invalid',
                 ProfileId=profileId, TimeZoneSidKey='Europe/Madrid', LocaleSidKey='es_ES',
                 EmailEncodingKey='UTF-8', LanguageLocaleKey='en_US'));
@@ -55,7 +55,7 @@ private class P05TarifasServicioTest {
             ('P05_Consultar_Tarifas','P05_Datos_Tarifas','P05_Conexion_Proveedor') WITH SYSTEM_MODE]) {
             sets.put(ps.Name, ps.Id);
         }
-        PermissionSet partial = new PermissionSet(Name='P05_Test_WithoutTotalWrite', Label='P05 test sin escritura total');
+        PermissionSet partial = new PermissionSet(Name='Test_WithoutTotalWrite', Label='Prueba sin escritura de total');
         insert as system partial;
         insert as system new List<ObjectPermissions>{
             new ObjectPermissions(ParentId=partial.Id,SobjectType='Product2',PermissionsRead=true),
@@ -69,7 +69,7 @@ private class P05TarifasServicioTest {
                 Field='ConsultaTarifa__c.'+field,PermissionsRead=true,PermissionsEdit=field!='Total__c'));
         }
         insert as system fieldGrants;
-        PermissionSet noProduct=new PermissionSet(Name='P05_Test_NoProduct',Label='P05 test sin producto');
+        PermissionSet noProduct=new PermissionSet(Name='Test_NoProduct',Label='Prueba sin acceso a producto');
         insert as system noProduct;
         insert as system new ObjectPermissions(ParentId=noProduct.Id,SobjectType='ConsultaTarifa__c',PermissionsRead=true,PermissionsCreate=true);
         List<FieldPermissions> noProductFields=new List<FieldPermissions>();
@@ -81,17 +81,17 @@ private class P05TarifasServicioTest {
         insert as system noProductFields;
         List<PermissionSetAssignment> assignments = new List<PermissionSetAssignment>();
         for (User u : users) {
-            if (u.Alias != 'p05none' && u.Alias != 'p05data') {
+            if (u.Alias != 'sinperm' && u.Alias != 'datos') {
                 assignments.add(new PermissionSetAssignment(AssigneeId=u.Id,PermissionSetId=sets.get('P05_Consultar_Tarifas')));
                 assignments.add(new PermissionSetAssignment(AssigneeId=u.Id,PermissionSetId=sets.get('P05_Conexion_Proveedor')));
             }
-            if (new Set<String>{'p05a','p05b','p05data'}.contains(u.Alias)) {
+            if (new Set<String>{'propio','ajeno','datos'}.contains(u.Alias)) {
                 assignments.add(new PermissionSetAssignment(AssigneeId=u.Id,PermissionSetId=sets.get('P05_Datos_Tarifas')));
             }
-            if (u.Alias == 'p05prod') {
+            if (u.Alias == 'sinprod') {
                 assignments.add(new PermissionSetAssignment(AssigneeId=u.Id,PermissionSetId=noProduct.Id));
             }
-            if (u.Alias == 'p05fls') {
+            if (u.Alias == 'sintotal') {
                 assignments.add(new PermissionSetAssignment(AssigneeId=u.Id,PermissionSetId=partial.Id));
             }
         }
@@ -133,7 +133,7 @@ private class P05TarifasServicioTest {
     }
     @IsTest static void savesAllFieldsAsCurrentUser() {
         Product2 p=product('PROD-001');
-        User u=actor('p05a');
+        User u=actor('propio');
         System.runAs(u) {
             System.assert(FeatureManagement.checkPermission('P05_Consultar_Tarifas'));
             System.assert(ConsultaTarifa__c.SObjectType.getDescribe().isCreateable());
@@ -148,7 +148,7 @@ private class P05TarifasServicioTest {
             System.assertEquals('PROD-001',r.CodigoProveedor__c); System.assertEquals(3,r.Cantidad__c);
             System.assertEquals(19.90,r.PrecioUnitario__c); System.assertEquals(59.70,r.Total__c);
             System.assertEquals('EUR',r.Moneda__c); System.assertEquals('1',r.SchemaVersion__c);
-            System.assertEquals('tarifa-fase-3',r.TariffVersion__c);
+            System.assertEquals('tarifa-persistencia',r.TariffVersion__c);
             System.assertEquals(u.Id,r.OwnerId); System.assertEquals(u.Id,r.CreatedById);
             // Los campos DateTime persistidos tienen resolución de segundos.
             System.assert(r.RecibidaEn__c.getTime()/1000>=before.getTime()/1000 && r.RecibidaEn__c<=Datetime.now());
@@ -161,7 +161,7 @@ private class P05TarifasServicioTest {
     }
     @IsTest static void savesMaximumAmountAndQuantity() {
         Id id=product('PROD-002').Id;
-        System.runAs(actor('p05a')) {
+        System.runAs(actor('propio')) {
             ProviderMock mock=new ProviderMock();mock.unitPrice='999999.99';
             Test.setMock(HttpCalloutMock.class,mock);
             ConsultaTarifa__c r=P05TarifasServicio.consultarYGuardar(id,10000).registro;
@@ -170,7 +170,7 @@ private class P05TarifasServicioTest {
     }
     @IsTest static void savesMinimumQuantity() {
         Id id=product('PROD-002').Id;
-        System.runAs(actor('p05a')) {
+        System.runAs(actor('propio')) {
             ProviderMock mock=new ProviderMock();mock.unitPrice='0.01';
             Test.setMock(HttpCalloutMock.class,mock);
             ConsultaTarifa__c r=P05TarifasServicio.consultarYGuardar(id,1).registro;
@@ -180,7 +180,7 @@ private class P05TarifasServicioTest {
     @IsTest static void rejectsInputsAndUnavailableProducts() {
         Id good=product('PROD-001').Id, inactive=product('PROD-003').Id;
         Id noCode=[SELECT Id FROM Product2 WHERE Name='Producto sin código' WITH SYSTEM_MODE LIMIT 1].Id;
-        System.runAs(actor('p05a')) {
+        System.runAs(actor('propio')) {
             Test.setMock(HttpCalloutMock.class,new ProviderMock());
             rejectedBeforeCallout(null,1,'INVALID_REQUEST');
             rejectedBeforeCallout(UserInfo.getUserId(),1,'INVALID_REQUEST');
@@ -194,14 +194,14 @@ private class P05TarifasServicioTest {
     }
     @IsTest static void rejectsMissingFunctionalObjectAndFieldPermissions() {
         Id id=product('PROD-001').Id;
-        for(String alias:new List<String>{'p05none','p05data','p05fun','p05fls','p05prod'}) {
+        for(String alias:new List<String>{'sinperm','datos','funcion','sintotal','sinprod'}) {
             System.runAs(actor(alias)) {
                 Test.setMock(HttpCalloutMock.class,new ProviderMock());
-                if(alias=='p05prod') {
+                if(alias=='sinprod') {
                     System.assert(ConsultaTarifa__c.SObjectType.getDescribe().isCreateable());
                     System.assert(!Product2.SObjectType.getDescribe().isAccessible());
                 }
-                if(alias=='p05fls') {
+                if(alias=='sintotal') {
                     System.assert(ConsultaTarifa__c.SObjectType.getDescribe().isCreateable());
                     System.assert(ConsultaTarifa__c.Total__c.getDescribe().isAccessible());
                     System.assert(!ConsultaTarifa__c.Total__c.getDescribe().isCreateable());
@@ -212,7 +212,7 @@ private class P05TarifasServicioTest {
     }
     @IsTest static void providerErrorsCreateNoRows() {
         Id id=product('PROD-001').Id;
-        System.runAs(actor('p05a')) {
+        System.runAs(actor('propio')) {
             Map<String,Integer> statuses = new Map<String,Integer>{'PRODUCT_NOT_FOUND'=>404,'UNAUTHORIZED'=>401,
                 'RATE_LIMITED'=>429,'INTERNAL_ERROR'=>500,'PROVIDER_UNAVAILABLE'=>503,'TIMEOUT'=>200,'INVALID_RESPONSE'=>200};
             for(String category:statuses.keySet()) {
@@ -249,7 +249,7 @@ private class P05TarifasServicioTest {
     }
     @IsTest static void insertionFailureHasNoFalseSuccessOrLeakedPermit() {
         Id id=product('PROD-005').Id;
-        System.runAs(actor('p05a')) {
+        System.runAs(actor('propio')) {
             ProviderMock mock=new ProviderMock();mock.deleteProduct=true;
             Test.setMock(HttpCalloutMock.class,mock);Integer before=countAll();
             try { P05TarifasServicio.consultarYGuardar(id,1);System.assert(false); }
@@ -264,7 +264,7 @@ private class P05TarifasServicioTest {
     }
     @IsTest static void newPriceCreatesNewSnapshotAndKeepsOriginal() {
         Id id=product('PROD-001').Id;
-        System.runAs(actor('p05a')) {
+        System.runAs(actor('propio')) {
             ConsultaTarifa__c original=P05TarifasServicio.listarPropias(1)[0].registro;
             ProviderMock mock=new ProviderMock();mock.unitPrice='20.00';Test.setMock(HttpCalloutMock.class,mock);
             ConsultaTarifa__c current=P05TarifasServicio.consultarYGuardar(id,3).registro;
@@ -281,7 +281,7 @@ private class P05TarifasServicioTest {
     }
     @IsTest static void productChangeDoesNotChangeHistoricalCopies() {
         Product2 p=product('PROD-001');
-        User u=actor('p05a');ConsultaTarifa__c original;
+        User u=actor('propio');ConsultaTarifa__c original;
         System.runAs(u){original=P05TarifasServicio.listarPropias(1)[0].registro;}
         p.Name='Nombre cambiado después';p.CodigoProveedor__c='PROD-777';update as system p;
         System.runAs(u){
@@ -291,7 +291,7 @@ private class P05TarifasServicioTest {
         }
     }
     @IsTest static void historyEnforcesOwnerAndStableOrderWithoutCallouts() {
-        User a=actor('p05a'),b=actor('p05b');Id own,foreignId;
+        User a=actor('propio'),b=actor('ajeno');Id own,foreignId;
         System.runAs(a){own=P05TarifasServicio.listarPropias(100)[0].registro.Id;}
         System.runAs(b){foreignId=P05TarifasServicio.listarPropias(100)[0].registro.Id;}
         System.runAs(a){
@@ -308,7 +308,7 @@ private class P05TarifasServicioTest {
     }
     @IsTest static void expiredHistoryRemainsReadableWithoutCallout() {
         Id id=product('PROD-002').Id;
-        System.runAs(actor('p05a')){
+        System.runAs(actor('propio')){
             ProviderMock mock=new ProviderMock();mock.expiresSoon=true;Test.setMock(HttpCalloutMock.class,mock);
             P05TarifasServicio.Detalle saved=P05TarifasServicio.consultarYGuardar(id,1);
             // Espera acotada a la caducidad real (~1 s), sin alterar reloj, datos o guardián.
@@ -322,7 +322,7 @@ private class P05TarifasServicioTest {
         }
     }
     @IsTest static void rejectsDirectInsertAndUserUpdatesDeletes() {
-        System.runAs(actor('p05a')){
+        System.runAs(actor('propio')){
             ConsultaTarifa__c own=P05TarifasServicio.listarPropias(1)[0].registro;
             Database.SaveResult insertResult=Database.insert(own.clone(false,false,false,false),false,AccessLevel.USER_MODE);
             System.assert(!insertResult.isSuccess());

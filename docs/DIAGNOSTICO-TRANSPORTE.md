@@ -1,12 +1,17 @@
-# Fase 5B — Diagnóstico de recepciones repetidas
+# Diagnóstico de recepciones repetidas
+
+> Registro histórico anterior a la aceptación de V1. Estado vigente en
+> [STATUS](STATUS.md). Las denominaciones de navegación corresponden a los
+> metadatos actuales; los JSON y capturas conservan la evidencia original.
+
 
 Base publicada: `3f6a4dcd9aa08ce3884a78ef9dc252cf684ede16`. Ejecución del
-19/11/2026. **V1 no cerrada**. El [estado de fase 5](ESTADO-FASE-5.md) conserva
+19/11/2026. **V1 no cerrada**. El [estado de la revisión de robustez](ESTADO-ROBUSTEZ.md) conserva
 su contexto anterior a publicación; sus pruebas no se atribuyen a esta ejecución.
 
 ## Recuento y evidencia inicial
 
-El recolector de fase 5 calculaba `receivedRequests = max(hooks, respuestas)` y
+El recolector de la revisión de robustez calculaba `receivedRequests = max(hooks, respuestas)` y
 `singleDelivery = receivedRequests == 1`. No sumaba ambos tipos de evento, pero
 tampoco tenía identificador independiente por entrada HTTP. Por tanto, ese campo
 era una estimación por eventos, no una prueba autónoma de recepciones distintas.
@@ -15,7 +20,7 @@ El registro original contiene 47 líneas y cuatro líneas de hook repetidas
 literalmente. Cada grupo 429/503 administrativo y comercial contiene dos hooks y
 dos respuestas con duraciones diferentes. No son dos copias idénticas del bloque
 completo. Se conserva la observación original; seis cadenas mal codificadas de
-[evidencias-fase-5.json](evidencias-fase-5.json) se reparan sin alterar resultados,
+[evidencias-robustez.json](evidencias-robustez.json) se reparan sin alterar resultados,
 claves, números ni booleanos.
 
 La instrumentación nueva es opcional y exclusiva del banco aislado:
@@ -49,7 +54,7 @@ de ejecución del hook: 1/0/1.
 | --- | --- | --- |
 | A | Base en loopback | Node HTTP, un `request` y un `end` |
 | B | Transporte por HTTPS del túnel | El mismo cliente, cuerpo y banco |
-| C | Cliente y origen de la llamada: Apex/Named Credential P05 | Una llamada a `consultarDemo`, sin servicio de persistencia |
+| C | Cliente y origen de la llamada: Apex/Named Credential | Una llamada a `consultarDemo`, sin servicio de persistencia |
 | D | No ejecutada | LWC innecesario: C reproduce el hallazgo y no cambia código comercial |
 
 El cliente Node usa `http`/`https.request`, `agent:false`, sin bucles, seguimiento
@@ -68,7 +73,7 @@ con el mismo UUID en esta sonda no son dos invocaciones independientes de ese m�
 El LWC conserva su única llamada y su bloqueo mientras guarda; no interviene en C.
 
 Resultados y tiempos por intento en [STATUS](STATUS.md); correlaciones, secuencias,
-estados y tiempos de cada recepción en [evidencias-fase-5b.json](evidencias-fase-5b.json).
+estados y tiempos de cada recepción en [evidencias-diagnostico-transporte.json](evidencias-diagnostico-transporte.json).
 Se repitieron solamente 429 y 503 de C una vez por estado para confirmar el patrón.
 Los tiempos Node incluyen transporte y consumo del cuerpo; los de Apex abarcan
 el método cliente y validación. No son una medición de rendimiento comparable.
@@ -113,7 +118,7 @@ consiste en hacer verificable el recuento y reparar la codificación documental.
 Si se mantiene la exigencia de entrega única, el siguiente paso concreto es obtener
 una traza correlacionada de salida Salesforce y entrada del borde del túnel, o una
 explicación del transporte por su soporte técnico. Requiere acceso adicional fuera
-de esta fase; no se han enviado comunicaciones. Cambiar infraestructura o introducir
+de esta verificación; no se han enviado comunicaciones. Cambiar infraestructura o introducir
 idempotencia sería otro alcance y tampoco demostraría una única entrega física.
 
 ## Reproducción y verificaciones
@@ -128,12 +133,12 @@ node --test test/reception-diagnostics.test.ts test/fault-http.test.ts
 Resultado: TypeScript correcto y 3/3 pruebas. Cubren separación de eventos,
 identidades distintas con correlación compartida, lectura duplicada rechazada,
 autenticación previa al fallo y la matriz HTTP anterior. No se repiten las suites
-completas de Apex/Jest ni se atribuyen a fase 5B sus resultados históricos.
+completas de Apex/Jest ni se atribuyen al diagnóstico de transporte sus resultados históricos.
 
 El banco requiere activación explícita, un archivo local con escenario y
 `--trace-receptions`; sigue fuera de `npm start`. El cliente diagnóstico recibe
 un archivo local con endpoint, sin publicarlo. Antes de otra reproducción externa
-se requiere una nueva ventana de túnel, verificación P05 y respaldo del endpoint.
+se requiere una nueva ventana de túnel, verificación del destino y respaldo del endpoint.
 La sonda Apex sustituye `EXPECTED_STATUS` únicamente en una copia local y utiliza
 destino explícito `p05-tarifas-dev`. No necesita desplegar clases.
 
@@ -143,5 +148,5 @@ Named Credential existente, restaurado tras las comprobaciones. Conservación,
 cierre de procesos y duración constan en [STATUS](STATUS.md).
 
 La preparación del cierre V1 exige revisar expresamente la garantía externa y
-comprobar o resolver el criterio de instalación limpia. Esta fase permite preparar
+comprobar o resolver el criterio de instalación limpia. Esta verificación permite preparar
 esa revisión técnica, pero no acreditar todavía el cierre V1 con entrega única.

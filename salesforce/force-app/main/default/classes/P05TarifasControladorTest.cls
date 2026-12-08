@@ -27,7 +27,7 @@ private class P05TarifasControladorTest {
     @TestSetup static void setupData(){
         Id profile=[SELECT Id FROM Profile WHERE Name='Minimum Access - Salesforce' WITH SYSTEM_MODE LIMIT 1].Id;
         List<User> users=new List<User>();
-        for(String alias:new List<String>{'p05ui1','p05ui2','p05uino','p05uifn'}){
+        for(String alias:new List<String>{'vipropia','viajena','visinper','vifunc'}){
             users.add(new User(Alias=alias,LastName='Prueba UI '+alias,Username=UUID.randomUUID().toString()+'@example.invalid',
                 Email=alias+'@example.invalid',ProfileId=profile,TimeZoneSidKey='Europe/Madrid',LocaleSidKey='es_ES',
                 EmailEncodingKey='UTF-8',LanguageLocaleKey='es'));
@@ -37,9 +37,9 @@ private class P05TarifasControladorTest {
         for(PermissionSet p:[SELECT Id,Name FROM PermissionSet WHERE Name IN ('P05_Datos_Tarifas','P05_Consultar_Tarifas','P05_Conexion_Proveedor') WITH SYSTEM_MODE]){sets.put(p.Name,p.Id);}
         List<PermissionSetAssignment> grants=new List<PermissionSetAssignment>();
         for(User u:users){
-            if(u.Alias=='p05uino')continue;
+            if(u.Alias=='visinper')continue;
             for(String name:sets.keySet()){
-                if(u.Alias!='p05uifn'||name=='P05_Consultar_Tarifas'){grants.add(new PermissionSetAssignment(AssigneeId=u.Id,PermissionSetId=sets.get(name)));}
+                if(u.Alias!='vifunc'||name=='P05_Consultar_Tarifas'){grants.add(new PermissionSetAssignment(AssigneeId=u.Id,PermissionSetId=sets.get(name)));}
             }
         }
         insert as system grants;
@@ -62,7 +62,7 @@ private class P05TarifasControladorTest {
     private static User actor(String alias){return [SELECT Id FROM User WHERE Alias=:alias WITH SYSTEM_MODE LIMIT 1];}
     private static Map<String,Object> payload(AuraHandledException ex){return (Map<String,Object>)JSON.deserializeUntyped(ex.getMessage());}
     @IsTest static void productsAreFilteredOrderedAndMinimal(){
-        System.runAs(actor('p05ui1')){
+        System.runAs(actor('vipropia')){
             List<P05ProductoOpcion> products=P05TarifasControlador.listarProductos();
             System.assertEquals(3,products.size());System.assertEquals('PROD-001',products[0].code);
             System.assertEquals('PROD-002',products[1].code);System.assertEquals('PROD-123',products[2].code);
@@ -72,7 +72,7 @@ private class P05TarifasControladorTest {
         }
     }
     @IsTest static void rejectsFunctionalAndProductAccess(){
-        for(String alias:new List<String>{'p05uino','p05uifn'}){
+        for(String alias:new List<String>{'visinper','vifunc'}){
             System.runAs(actor(alias)){
                 try{P05TarifasControlador.listarProductos();System.assert(false);}
                 catch(AuraHandledException ex){System.assertEquals('ACCESS_DENIED',payload(ex).get('code'));}
@@ -82,7 +82,7 @@ private class P05TarifasControladorTest {
     }
     @IsTest static void saveDelegatesAndReturnsTopLevelDto(){
         Id productId=[SELECT Id FROM Product2 WHERE CodigoProveedor__c='PROD-001' WITH SYSTEM_MODE LIMIT 1].Id;
-        System.runAs(actor('p05ui1')){
+        System.runAs(actor('vipropia')){
             Test.setMock(HttpCalloutMock.class,new Mock());
             P05TarifaVista saved=P05TarifasControlador.consultarYGuardar(productId,3);
             System.assertNotEquals(null,saved.recordId);System.assert(saved.reference.startsWith('P05-'));
@@ -98,12 +98,12 @@ private class P05TarifasControladorTest {
     }
     @IsTest static void invalidInputAndUnauthorizedSaveNeverCallProvider(){
         Id id=[SELECT Id FROM Product2 WHERE CodigoProveedor__c='PROD-001' WITH SYSTEM_MODE LIMIT 1].Id;
-        System.runAs(actor('p05ui1')){
+        System.runAs(actor('vipropia')){
             try{P05TarifasControlador.consultarYGuardar(id,1.5);System.assert(false);}
             catch(AuraHandledException ex){System.assertEquals('INVALID_REQUEST',payload(ex).get('code'));}
             System.assertEquals(0,Limits.getCallouts());
         }
-        System.runAs(actor('p05uino')){
+        System.runAs(actor('visinper')){
             try{P05TarifasControlador.consultarYGuardar(id,1);System.assert(false);}
             catch(AuraHandledException ex){System.assertEquals('ACCESS_DENIED',payload(ex).get('code'));}
             System.assertEquals(0,Limits.getCallouts());
@@ -111,7 +111,7 @@ private class P05TarifasControladorTest {
     }
     @IsTest static void providerFailureIsTranslatedWithoutPersisting(){
         Id id=[SELECT Id FROM Product2 WHERE CodigoProveedor__c='PROD-999' WITH SYSTEM_MODE LIMIT 1].Id;
-        System.runAs(actor('p05ui1')){
+        System.runAs(actor('vipropia')){
             Integer before=[SELECT COUNT() FROM ConsultaTarifa__c WITH USER_MODE];
             Mock mock=new Mock();mock.status=404;Test.setMock(HttpCalloutMock.class,mock);
             try{P05TarifasControlador.consultarYGuardar(id,1);System.assert(false);}
@@ -123,15 +123,15 @@ private class P05TarifasControladorTest {
         }
     }
     @IsTest static void readsOwnHistoryAndDeniesForeignDetailWithoutCallouts(){
-        Id other;System.runAs(actor('p05ui2')){other=P05TarifasControlador.listarPropias()[0].recordId;}
-        System.runAs(actor('p05ui1')){
+        Id other;System.runAs(actor('viajena')){other=P05TarifasControlador.listarPropias()[0].recordId;}
+        System.runAs(actor('vipropia')){
             List<P05TarifaVista> rows=P05TarifasControlador.listarPropias();System.assertEquals(1,rows.size());
             System.assertEquals(rows[0].recordId,P05TarifasControlador.obtener(rows[0].recordId).recordId);
             try{P05TarifasControlador.obtener(other);System.assert(false);}
             catch(AuraHandledException ex){System.assertEquals('NOT_FOUND',payload(ex).get('code'));}
             System.assertEquals(0,Limits.getCallouts());
         }
-        System.runAs(actor('p05uino')){
+        System.runAs(actor('visinper')){
             try{P05TarifasControlador.listarPropias();System.assert(false);}
             catch(AuraHandledException ex){System.assertEquals('ACCESS_DENIED',payload(ex).get('code'));}
             try{P05TarifasControlador.obtener(other);System.assert(false);}
@@ -156,7 +156,7 @@ private class P05TarifasControladorTest {
         System.assertEquals('UNEXPECTED',generic.get('code'));
     }
     @IsTest static void serverTimeIsAuthorizedAndNeverCallsProvider(){
-        System.runAs(actor('p05ui1')){
+        System.runAs(actor('vipropia')){
             Datetime before=Datetime.now();
             Datetime reference=P05TarifasControlador.obtenerHora();
             System.assert(reference>=before && reference<=Datetime.now());
@@ -164,7 +164,7 @@ private class P05TarifasControladorTest {
             System.assert(historical.serverNow>=before);
             System.assertEquals(0,Limits.getCallouts());
         }
-        System.runAs(actor('p05uino')){
+        System.runAs(actor('visinper')){
             try{P05TarifasControlador.obtenerHora();System.assert(false);}
             catch(AuraHandledException ex){System.assertEquals('ACCESS_DENIED',payload(ex).get('code'));}
         }

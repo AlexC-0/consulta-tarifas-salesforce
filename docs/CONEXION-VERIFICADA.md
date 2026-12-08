@@ -1,15 +1,20 @@
-# Estado — fase 1B completada, 19/11/2026
+# Conexión autenticada verificada, 19/11/2026
 
-Demostrado: **Apex P05 → Named Credential → HTTPS → proveedor autenticado**.
+> Registro histórico anterior a la aceptación de V1. Estado vigente en
+> [STATUS](STATUS.md). Las denominaciones de navegación corresponden a los
+> metadatos actuales; los JSON y capturas conservan la evidencia original.
+
+
+Demostrado: **Apex → Named Credential → HTTPS → proveedor autenticado**.
 Éxito, rechazo de clave incorrecta y éxito tras restauración, con correlación de
 requestId en los tres casos. No se declara V1 terminada: LWC, instantáneas, tres
-productos y permisos de comerciales siguen fuera de esta fase.
+productos y permisos de comerciales siguen fuera de esta verificación.
 
 ## Base y alcance
 
 Base del proveedor y la sonda Apex: `603ebd1a016b849453c0866955ebe711bf090565`.
 
-## Base local de fase 1: evidencia reutilizada
+## Base local de verificación local inicial: evidencia reutilizada
 
 - TypeScript correcto y 27/27 pruebas Node/Fastify por inyección.
 - HTTP loopback real: health 200, tarifa 200, clave ausente/incorrecta 401.
@@ -18,17 +23,17 @@ Base del proveedor y la sonda Apex: `603ebd1a016b849453c0866955ebe711bf090565`.
 - Auditoría de dependencias de ejecución: cero vulnerabilidades notificadas.
 - cloudflared portable 2026.11.1 con SHA256 oficial verificado.
 
-El proveedor no cambió en fase 1B, por lo que no se repitieron por rutina
+El proveedor no cambió en la verificación de conexión, por lo que no se repitieron por rutina
 sus 27 pruebas ni el smoke. Esas cifras no se atribuyen a una ejecución nueva.
 
 ## Organización y entorno real
 
 Playground gratuito **P05 Consulta Tarifas** creado desde Trailhead, con
-credenciales específicas de P05 y acceso comprobado.
+credenciales específicas del proyecto y acceso comprobado.
 
 CLI autenticada con alias explícito `p05-tarifas-dev`, sin cambiar destinos
 predeterminados. La consulta de Organization coincidió con el ID de la tarjeta
-P05 de Trailhead. Developer Edition, IsSandbox=false. IDs privados, usuario y
+de Trailhead. Developer Edition, IsSandbox=false. IDs privados, usuario y
 dominio no se versionan.
 
 El destino devolvió API **68.0** tanto en consulta pública como autenticada.
@@ -86,7 +91,7 @@ La comprobación de emisiones futuras y caducidad permanece intacta.
 Ambos éxitos: PROD-001, cantidad 3, EUR, unitario 19.90 y total 59.70;
 UUID válidos y vigencia exacta de 24 horas. Cada requestId coincide con el log
 del proveedor. Evidencia completa, limitada a campos no sensibles, en
-[evidencias-fase-1b.json](evidencias-fase-1b.json).
+[evidencias-conexion.json](evidencias-conexion.json).
 
 Son ejecuciones del script consulta-demo.apex fuera de Test, no HttpCalloutMock,
 curl ni navegador. El 401 produjo fallo controlado de Apex, no un éxito aparente.
@@ -102,20 +107,20 @@ Una nueva llamada 200 confirmó la restauración.
 El Quick Tunnel se limitó a 127.0.0.1:3055 durante la demostración.
 Se verificó el binding exclusivo a loopback. Al terminar se detuvieron los dos
 procesos propios comprobando sus PID y ejecutables; **cero listeners en 3055**.
-La clave válida permanece en .env ignorado y en el parámetro cifrado de P05.
+La clave válida permanece en .env ignorado y en el parámetro cifrado del proveedor.
 Las credenciales y el Permission Set mínimo quedan configurados para el proyecto.
 
 Se conservan los originales y la evidencia saneada. No se versionan secretos,
 URLs temporales, IDs privados, archivos de autenticación ni debug logs completos.
-Al finalizar la fase 1B se revisaron enlaces, XML/JSON, espacios y exclusiones,
+Al finalizar la verificación de conexión se revisaron enlaces, XML/JSON, espacios y exclusiones,
 y se comparó en memoria la clave contra los 32 archivos versionables, sin mostrarla.
 Se comprobaron seis JSON, cinco XML/plantillas, tres scripts PowerShell y nueve
 enlaces relativos. La conversión local final de fuentes DX terminó con estado 0.
 Se conservaron originales, herramientas y evidencia saneada.
 
-## Criterios de fase 1B
+## Criterios de la verificación de conexión
 
 Organización verificada, DX compatible, clases desplegadas, 8/8 mocks, callout
 real correlacionado, rechazo 401, restauración, cierre y documentación: satisfechos.
-LWC, instantáneas y permisos comerciales quedaron fuera de esta fase.
+LWC, instantáneas y permisos comerciales quedaron fuera de esta verificación.
 Su evolución se documenta en [STATUS](STATUS.md).

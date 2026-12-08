@@ -1,20 +1,25 @@
-# Estado — fase 4 completada, 19/11/2026
+# Interfaz comercial verificada, 19/11/2026
+
+> Registro histórico anterior a la aceptación de V1. Estado vigente en
+> [STATUS](STATUS.md). Las denominaciones de navegación corresponden a los
+> metadatos actuales; los JSON y capturas conservan la evidencia original.
+
 
 Interfaz comercial desplegada y recorrido real comprobado: LWC → controlador →
 servicio existente → HTTPS autenticado → instantánea privada → resultado/histórico.
-**V1 no terminada**: robustez temporal y matriz final de fallos reales pertenecen a fase 5.
+**V1 no terminada**: robustez temporal y matriz final de fallos reales pertenecen a la verificación de robustez.
 
 ## Base, alcance y acceso
 
-Fase 4 publicada en `df23ec6fcbe3305b3a2250a251a774dd6cb1033f`, sobre la base
-de fase 3 `148d0e0b8654efcb1d57ba3af5b211f98083f9a6`.
+Verificación de interfaz publicada en `df23ec6fcbe3305b3a2250a251a774dd6cb1033f`, sobre la base
+de la verificación de persistencia `148d0e0b8654efcb1d57ba3af5b211f98083f9a6`.
 
-Organización P05 e identidad comprobadas, destino explícito p05-tarifas-dev, API 68.0.
+Organización del proyecto e identidad comprobadas, destino explícito p05-tarifas-dev, API 68.0.
 Conexión, principal y clave reutilizados; solo se actualizó el endpoint temporal.
-Los resultados de fase 3 se conservan en [FASE-3](FASE-3.md), junto con
+Los resultados de la verificación de persistencia se conservan en [PERSISTENCIA-VERIFICADA](PERSISTENCIA-VERIFICADA.md), junto con
 sus evidencias y los históricos anteriores.
 
-Acceso: Iniciador de aplicaciones → **P05 Tarifas** → **Consulta de tarifas**.
+Acceso: Iniciador de aplicaciones → **Tarifas de proveedor** → **Consulta de tarifas**.
 [Guía de uso y despliegue](USO.md), [seguridad](SEGURIDAD.md).
 
 ## Implementación
@@ -46,7 +51,7 @@ P05_Datos_Tarifas, P05_Consultar_Tarifas y P05_Conexion_Proveedor.
 El perfil carecía de LightningExperienceUser y lectura UserExternalCredential.
 Se añadieron esos permisos específicos a consulta y conexión respectivamente.
 Comprobación final: cero concesiones de ViewAllData, ModifyAllData,
-CustomizeApplication o ManageUsers; sin View All/Modify All de objetos P05.
+CustomizeApplication o ManageUsers; sin View All/Modify All de objetos de tarifas.
 
 La navegación inicial recuperaba una pestaña administrativa, descartada como evidencia
 comercial. Se siguió el enlace oficial Login As a nivel de pestaña y se verificó
@@ -57,7 +62,7 @@ Apex anónimo como sustituto del recorrido interactivo.
 
 | Comprobación | Resultado |
 | --- | --- |
-| manifest/fase-4.xml | Succeeded, **9 componentes**, 0 errores |
+| manifest/interfaz.xml | Succeeded, **9 componentes**, 0 errores |
 | P05ConsultaTarifaTest | **16/16** |
 | P05TarifasServicioTest | **13/13** |
 | P05TarifasControladorTest | **7/7** |
@@ -65,7 +70,7 @@ Apex anónimo como sustituto del recorrido interactivo.
 | Jest local | **21/21**, 0 fallos |
 | Endpoint temporal | Succeeded, 1 Named Credential |
 | Conversión DX local | Estado 0 |
-| Proveedor/OpenAPI | Sin cambios; 42/42 fase 2 reutilizadas, no repetidas |
+| Proveedor/OpenAPI | Sin cambios; 42/42 de la verificación de catálogo reutilizadas, no repetidas |
 
 Comandos reproducibles en [USO](USO.md). Jest cubre carga/vacío, entradas inválidas,
 argumentos, doble clic, confirmación/formato, errores seguros, recuperación, éxito
@@ -99,10 +104,10 @@ El sondeo de detalle ajeno usó un evento rowaction del LWC con el Id administra
 bajo la sesión comercial verificada; invocó el controlador real.
 Propiedad y recuentos se contrastaron mediante lecturas administrativas complementarias,
 no presentadas como API ordinaria. Recuento final: **2 registros**, uno de cada usuario.
-P05-000000 y su requestId de fase 3 se conservan intactos.
+P05-000000 y su requestId de la verificación de persistencia se conservan intactos.
 
-[Evidencia saneada](evidencias-fase-4.json), [detalle sin proveedor](evidencias/fase-4/detalle-sin-proveedor.png)
-y [error sin proveedor](evidencias/fase-4/error-sin-proveedor.png). Capturas limitadas
+[Evidencia saneada](evidencias-interfaz.json), [detalle sin proveedor](evidencias/interfaz/detalle-sin-proveedor.png)
+y [error sin proveedor](evidencias/interfaz/error-sin-proveedor.png). Capturas limitadas
 al componente y revisadas visualmente, sin usuario, dominio, IDs privados ni secretos.
 
 ## Reloj y restauración
@@ -112,7 +117,7 @@ Tras corregirlos, otra obtuvo HTTP 200 pero fue rechazada por INVALID_RESPONSE s
 Sonda administrativa de diagnóstico sin DML: emisión **13 ms futura** respecto a recepción;
 correlación, producto, cantidad, importes y duración exacta de 24 horas correctos.
 
-La sincronización puntual de fase 4 mediante w32tm /resync /rediscover
+La sincronización puntual de la verificación de interfaz mediante w32tm /resync /rediscover
 terminó con código 0; la medición posterior aún mostraba adelanto local de 49.9497 ms.
 Se completó corrección puntual con tres muestras NTP correlacionadas de la misma
 fuente time.windows.com. Medición posterior: offset +6.01825 ms (local ligeramente
@@ -130,13 +135,13 @@ Instalación incremental verificada; instalación limpia desde cero no ejecutada
 La caducidad visual depende del reloj del navegador. La validación Apex sigue
 siendo estricta y sensible a desfases pequeños. Sin idempotencia entre pulsaciones
 separadas: si falta confirmación, revisar el histórico antes de repetir.
-No hay bloqueos pendientes de fase 4. Robustez temporal y matriz final de fallos
-reales quedan para fase 5. **V1 no cerrada.**
+No hay bloqueos pendientes de la verificación de interfaz. Robustez temporal y matriz final de fallos
+reales quedaron para la verificación de robustez. **V1 no cerrada.**
 
 ## Revisión local final
 
-Al finalizar la fase 4 se revisaron 99 archivos versionables: 11 JSON, 36 XML y
+Al finalizar la verificación de interfaz se revisaron 99 archivos versionables: 11 JSON, 36 XML y
 57 enlaces relativos correctos.
 Escaneo en memoria sin clave, endpoint temporal, dominio/usuario ni IDs privados.
-.env, .local, .sf y node_modules excluidos. Resultados de fase 3 conservados.
-Cliente, servicio, proveedor y OpenAPI sin cambios durante la fase 4.
+.env, .local, .sf y node_modules excluidos. Resultados de la verificación de persistencia conservados.
+Cliente, servicio, proveedor y OpenAPI sin cambios durante la verificación de interfaz.

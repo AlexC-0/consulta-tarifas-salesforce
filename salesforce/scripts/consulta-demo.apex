@@ -1,4 +1,4 @@
-// Ejecutar SOLO en P05, con Named Credential configurada y túnel autorizado.
+// Ejecutar solo en el destino autorizado, con Named Credential configurada y túnel autorizado.
 // No imprime cabeceras, credenciales ni cuerpos externos.
 P05ConsultaTarifa.Tarifa tarifa = P05ConsultaTarifa.consultarDemo();
 System.debug(LoggingLevel.INFO, JSON.serialize(new Map<String, Object>{

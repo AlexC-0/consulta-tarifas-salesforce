@@ -1,11 +1,11 @@
-# Modelo de datos — fase 3
+# Modelo de datos
 
 ## Product2
 
 Se reutilizan Name (255 caracteres) e IsActive. CodigoProveedor__c es Text(8),
 único, sensible a mayúsculas y marcado como External ID. Una regla rechaza
 códigos no vacíos que no cumplan ^PROD-[0-9]{3}$. Se permiten otros productos
-sin código en la organización; el servicio P05 los rechaza.
+sin código en la organización; el servicio de tarifas los rechaza.
 
 La carga administrativa prepara tres productos ficticios, sin precios locales:
 PROD-001, Kit de conexión de demostración; PROD-002, Módulo de control de
@@ -48,7 +48,7 @@ No se habilita multimoneda.
 
 Salesforce rechazó Restrict para un lookup hijo de Product2. Se usa SetNull:
 borrar el producto no borra la consulta ni sus copias históricas; solo elimina
-el enlace. El comercial P05 no tiene permiso de borrado de productos.
+el enlace. El comercial no tiene permiso de borrado de productos.
 La prueba automatizada verifica esa conservación tras un borrado administrativo.
 Esta limitación de Product2 motivó la alternativa; no se cambió el modelo de negocio.
 

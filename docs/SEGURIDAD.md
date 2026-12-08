@@ -1,4 +1,4 @@
-# Seguridad e integridad — fases 3–5
+# Seguridad e integridad — revisiones de persistencia, interfaz y robustez
 
 ## Permisos
 
@@ -8,7 +8,7 @@ Tres conjuntos separan las responsabilidades:
 | Permission Set | Concesiones |
 | --- | --- |
 | P05_Datos_Tarifas | Leer Product2/código; crear y leer ConsultaTarifa__c y sus campos; sin editar ni borrar objetos, View All o Modify All |
-| P05_Consultar_Tarifas | Custom Permission P05_Consultar_Tarifas, servicio/controlador, aplicación/pestaña P05 y LightningExperienceUser |
+| P05_Consultar_Tarifas | Custom Permission P05_Consultar_Tarifas, servicio/controlador, aplicación Tarifas de proveedor y pestaña Consulta de tarifas y LightningExperienceUser |
 | P05_Conexion_Proveedor | Cliente HTTP, principal externo P05_Compartido y lectura UserExternalCredential |
 
 La creación exige FLS de escritura de campos, pero no permiso de edición del objeto.
@@ -53,7 +53,7 @@ no altera los valores históricos copiados.
 
 No es un archivo de auditoría inviolable: un administrador con capacidad para
 cambiar código/configuración puede desactivar o sustituir estos controles.
-Automatizaciones futuras sobre el objeto deben respetar el mecanismo; esta fase
+Automatizaciones futuras sobre el objeto deben respetar el mecanismo; esta verificación
 no añade Flows ni triggers adicionales que modifiquen instantáneas.
 
 ## Fallos y datos externos
@@ -88,14 +88,14 @@ instantáneas mediante el usuario que lo creó. No se añade ninguna puerta de
 prueba al servicio ni se altera la integridad. Otra prueba espera brevemente
 la caducidad real de una tarifa próxima a vencer; no cambia reloj o campos.
 
-La fase 3 acreditó la llamada real como administrador; su evidencia se conserva en
-[FASE-3](FASE-3.md). Fase 4 incorpora la cuenta comercial persistente autorizada;
+La verificación de persistencia acreditó la llamada real como administrador; su evidencia se conserva en
+[PERSISTENCIA-VERIFICADA](PERSISTENCIA-VERIFICADA.md). Verificación de interfaz incorpora la cuenta comercial persistente autorizada;
 el resultado de su recorrido interactivo y restauración consta en [STATUS](STATUS.md).
 
-## Adaptador y presentación de fase 4
+## Adaptador y presentación de la verificación de interfaz
 
 P05TarifasControlador es with sharing y conserva las comprobaciones del servicio.
-Sus cinco métodos Aura, incluida la lectura horaria de fase 5, son imperativos y
+Sus cinco métodos Aura, incluida la lectura horaria de la revisión de robustez, son imperativos y
 no cacheables. El guardado acepta solo
 productId y quantity. P05ProductoOpcion y P05TarifaVista son DTO de nivel superior
 con propiedades AuraEnabled; no se expone la clase interna Detalle ni un SObject.
@@ -109,14 +109,14 @@ Errores desconocidos invitan a revisar el histórico antes de repetir el guardad
 No hay bucles de reintento en la aplicación, modificaciones de precios en JavaScript ni llamada
 directa del navegador al proveedor. El control privado de integridad no cambia.
 
-Los permisos específicos ausentes del perfil mínimo fueron comprobados en P05:
+Los permisos específicos ausentes del perfil mínimo fueron comprobados en la organización:
 LightningExperienceUser permite entrar en Lightning, y lectura UserExternalCredential
 permite usar el secreto protegido con el principal expresamente asignado. No se
 conceden Create/Edit/Delete de ese objeto ni permisos de administración.
 Referencias oficiales: [acceso a Lightning](https://help.salesforce.com/s/articleView?id=sf.lex_enable_users.htm&language=en_US&type=5) y
 [credenciales de usuario y acceso al secreto](https://developer.salesforce.com/docs/platform/named-credentials/references/named-credentials-reference/nc-glossary.html).
 
-## Robustez de fase 5
+## Robustez temporal
 
 La tolerancia de 1000 ms afecta exclusivamente a emisión; no concede gracia a
 tarifas caducadas. El servicio comprueba caducidad antes del DML y el trigger sobre
@@ -136,6 +136,6 @@ cada rechazo. Los resultados de red se distinguen de HttpCalloutMock y Jest.
 
 La restauración de Login As puede realizarse con el campo
 enableAdminLoginAsAnyUser de [SecuritySettings](https://developer.salesforce.com/docs/platform/api-metadata/references/meta-types/metadata-securitysettings.html),
-mediante el destino P05 ya autenticado. Comparar metadata antes/después y cambiar
+mediante el destino del proyecto ya autenticado. Comparar metadata antes/después y cambiar
 solo ese valor. No iniciar automáticamente una nueva sesión si el cierre comercial
 termina también la sesión administrativa del navegador.
